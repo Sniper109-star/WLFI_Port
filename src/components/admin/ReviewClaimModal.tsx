@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Claim, ClaimStatus } from "../../types";
 import { TokenIcon } from "../ui/TokenIcon";
 import { StatusBadge } from "../ui/StatusBadge";
+import { ClaimStatusStepper } from "../ui/ClaimStatusStepper";
 import { formatCurrency, formatDate } from "../../lib/utils";
 import {
   CheckCircle,
@@ -142,6 +143,11 @@ export const ReviewClaimModal: React.FC<ReviewClaimModalProps> = ({
             <span className="text-zinc-500 block">Eligibility</span>
             <span className="font-semibold text-emerald-400">{claim.eligibility_status}</span>
           </div>
+        </div>
+
+        {/* Visual Stepper Progression */}
+        <div className="mb-6">
+          <ClaimStatusStepper claim={claim} compact={true} />
         </div>
 
         {/* Action / New Status Selection */}

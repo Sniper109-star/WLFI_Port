@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Claim } from "../../types";
 import { TokenIcon } from "../../components/ui/TokenIcon";
 import { StatusBadge } from "../../components/ui/StatusBadge";
+import { TableSkeleton } from "../../components/ui/TableSkeleton";
 import { formatCurrency, formatDate } from "../../lib/utils";
 import confetti from "canvas-confetti";
 import {
@@ -162,57 +163,63 @@ export const AdminDistributionsPage: React.FC = () => {
           </span>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-zinc-800 text-zinc-400 uppercase text-[11px] font-mono">
-                <th className="py-3 px-4">Claim ID</th>
-                <th className="py-3 px-4">Recipient</th>
-                <th className="py-3 px-4">Token Asset</th>
-                <th className="py-3 px-4">Settled Amount</th>
-                <th className="py-3 px-4">Cryptographic Settlement Reference</th>
-                <th className="py-3 px-4 text-right">Settled Timestamp</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-800/60">
-              {distributedClaims.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="py-10 text-center text-zinc-500">
-                    No distributed claims recorded yet. Approved claims can be settled via Batch Disbursement above.
-                  </td>
+        {loading ? (
+          <div className="p-2">
+            <TableSkeleton columns={6} rows={5} />
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-zinc-800 text-zinc-400 uppercase text-[11px] font-mono">
+                  <th className="py-3 px-4">Claim ID</th>
+                  <th className="py-3 px-4">Recipient</th>
+                  <th className="py-3 px-4">Token Asset</th>
+                  <th className="py-3 px-4">Settled Amount</th>
+                  <th className="py-3 px-4">Cryptographic Settlement Reference</th>
+                  <th className="py-3 px-4 text-right">Settled Timestamp</th>
                 </tr>
-              ) : (
-                distributedClaims.map((c) => (
-                  <tr key={c.id} className="hover:bg-zinc-900/50 transition-colors">
-                    <td className="py-3.5 px-4 font-mono font-medium text-white">
-                      {c.id}
-                    </td>
-                    <td className="py-3.5 px-4 font-medium text-zinc-200">
-                      {c.user_email}
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <div className="flex items-center gap-2">
-                        <TokenIcon symbol={c.token} size="sm" />
-                        <span className="font-semibold text-zinc-100">{c.token}</span>
-                      </div>
-                    </td>
-                    <td className="py-3.5 px-4 font-mono font-bold text-emerald-400">
-                      {formatCurrency(c.amount, c.token)}
-                    </td>
-                    <td className="py-3.5 px-4 font-mono text-[11px]">
-                      <span className="text-[#fae078] bg-amber-950/40 px-2 py-0.5 rounded border border-amber-500/20 break-all">
-                        {c.distribution_reference}
-                      </span>
-                    </td>
-                    <td className="py-3.5 px-4 font-mono text-zinc-400 text-right">
-                      {formatDate(c.distributed_at || c.updated_at)}
+              </thead>
+              <tbody className="divide-y divide-zinc-800/60">
+                {distributedClaims.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="py-10 text-center text-zinc-500">
+                      No distributed claims recorded yet. Approved claims can be settled via Batch Disbursement above.
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                ) : (
+                  distributedClaims.map((c) => (
+                    <tr key={c.id} className="hover:bg-zinc-900/50 transition-colors">
+                      <td className="py-3.5 px-4 font-mono font-medium text-white">
+                        {c.id}
+                      </td>
+                      <td className="py-3.5 px-4 font-medium text-zinc-200">
+                        {c.user_email}
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <div className="flex items-center gap-2">
+                          <TokenIcon symbol={c.token} size="sm" />
+                          <span className="font-semibold text-zinc-100">{c.token}</span>
+                        </div>
+                      </td>
+                      <td className="py-3.5 px-4 font-mono font-bold text-emerald-400">
+                        {formatCurrency(c.amount, c.token)}
+                      </td>
+                      <td className="py-3.5 px-4 font-mono text-[11px]">
+                        <span className="text-[#fae078] bg-amber-950/40 px-2 py-0.5 rounded border border-amber-500/20 break-all">
+                          {c.distribution_reference}
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-4 font-mono text-zinc-400 text-right">
+                        {formatDate(c.distributed_at || c.updated_at)}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -887,7 +887,14 @@ app.get("/api/admin/users", (req: Request, res: Response) => {
   res.json({ users: usersWithStats });
 });
 
-// Admin Toggle User Status (Activate / Deactivate)
+// Admin Get Single User's Claim History
+app.get("/api/admin/users/:id/claims", (req: Request, res: Response) => {
+  const { id } = req.params;
+  const claims = db.claims.filter((c) => c.user_id === id);
+  res.json({ claims });
+});
+
+// Admin Toggle User Status (Activate / Suspend)
 app.post("/api/admin/users/:id/status", (req: Request, res: Response) => {
   const { id } = req.params;
   const { is_active, adminId, adminName } = req.body;
@@ -902,7 +909,7 @@ app.post("/api/admin/users/:id/status", (req: Request, res: Response) => {
     adminId || "admin",
     adminName || "Admin",
     "USER_STATUS_CHANGE",
-    `Changed status for ${user.email} to ${is_active ? "Active" : "Deactivated"}`,
+    `Changed account status for ${user.full_name} (${user.email}) to ${is_active ? "Active" : "Suspended / Deactivated"}`,
     req.ip || "127.0.0.1",
     { target_user_id: user.id, is_active }
   );
@@ -1091,6 +1098,13 @@ app.get("/api/admin/audit-logs", (req: Request, res: Response) => {
   }
 
   res.json({ auditLogs: logs });
+});
+
+// Claim Events (User & Admin)
+app.get("/api/claims/:claimId/events", (req: Request, res: Response) => {
+  const { claimId } = req.params;
+  const events = db.claimEvents.filter((e) => e.claim_id === claimId);
+  res.json({ events });
 });
 
 // Admin Claim Events

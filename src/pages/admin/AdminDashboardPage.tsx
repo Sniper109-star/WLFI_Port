@@ -7,6 +7,7 @@ import { StatusBadge } from "../../components/ui/StatusBadge";
 import { ReviewClaimModal } from "../../components/admin/ReviewClaimModal";
 import { AssignClaimModal } from "../../components/admin/AssignClaimModal";
 import { GeminiAuditorDrawer } from "../../components/ai/GeminiAuditorDrawer";
+import { TableSkeleton } from "../../components/ui/TableSkeleton";
 import { formatCurrency, formatDate } from "../../lib/utils";
 import {
   ResponsiveContainer,
@@ -314,73 +315,92 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
       </div>
 
-      {/* STATS OVERVIEW CARDS WITH PROGRESS GAUGES */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Total Users */}
-        <div className="rounded-2xl bg-[#0c0e14] border border-[#1f2433] p-5">
-          <div className="flex items-center justify-between text-xs text-zinc-400 mb-2">
-            <span>Registered Investors</span>
-            <Users className="w-4 h-4 text-zinc-400" />
-          </div>
-          <div className="text-2xl sm:text-3xl font-extrabold font-mono text-white">
-            {stats?.totalUsers || users.length}
-          </div>
-          <div className="mt-3 flex items-center justify-between text-[11px] text-zinc-400 border-t border-zinc-800/80 pt-2">
-            <span>Active KYC Verified</span>
-            <span className="font-mono text-emerald-400 font-semibold">100% Compliant</span>
-          </div>
-        </div>
-
-        {/* Pending Queue */}
-        <div className="rounded-2xl bg-[#0c0e14] border border-amber-500/30 p-5 bg-amber-950/10">
-          <div className="flex items-center justify-between text-xs text-amber-300 mb-2">
-            <span>Pending Review Queue</span>
-            <Clock className="w-4 h-4 text-amber-400" />
-          </div>
-          <div className="text-2xl sm:text-3xl font-extrabold font-mono text-amber-300">
-            {stats?.pendingClaimsCount || pendingClaims.length}
-          </div>
-          <div className="mt-3 flex items-center justify-between text-[11px] text-amber-400/80 border-t border-amber-500/20 pt-2">
-            <span>Unsettled Volume</span>
-            <span className="font-mono font-bold">${totalPendingReviewUSD.toLocaleString()}</span>
-          </div>
-        </div>
-
-        {/* Total Claims Volume */}
-        <div className="rounded-2xl bg-[#0c0e14] border border-[#1f2433] p-5">
-          <div className="flex items-center justify-between text-xs text-zinc-400 mb-2">
-            <span>Total Claims Pool</span>
-            <FileCheck className="w-4 h-4 text-blue-400" />
-          </div>
-          <div className="text-2xl sm:text-3xl font-extrabold font-mono text-white">
-            ${totalAllocatedUSD.toLocaleString()}
-          </div>
-          <div className="mt-3 flex items-center justify-between text-[11px] text-zinc-400 border-t border-zinc-800/80 pt-2">
-            <span>Total Units</span>
-            <span className="font-mono text-zinc-300 font-semibold">{claims.length} Claims</span>
-          </div>
-        </div>
-
-        {/* Distributed Value & Completion Gauge */}
-        <div className="rounded-2xl bg-[#0c0e14] border border-emerald-500/30 p-5 bg-emerald-950/10">
-          <div className="flex items-center justify-between text-xs text-emerald-300 mb-2">
-            <span>Disbursed & Settled</span>
-            <SendHorizontal className="w-4 h-4 text-emerald-400" />
-          </div>
-          <div className="text-2xl sm:text-3xl font-extrabold font-mono text-emerald-300">
-            ${totalDistributedUSD.toLocaleString()}
-          </div>
-          <div className="mt-2.5">
-            <div className="flex items-center justify-between text-[11px] text-emerald-400 font-mono mb-1">
-              <span>Settlement Progress</span>
-              <span className="font-bold">{distributionPercent}%</span>
+      {/* V1 STATS OVERVIEW CARDS */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+        {/* 1. Total Users */}
+        <div className="rounded-2xl bg-[#0c0e14] border border-[#1f2433] p-4.5 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between text-xs text-zinc-400 mb-2">
+              <span className="font-mono text-[11px] uppercase">Total Users</span>
+              <Users className="w-4 h-4 text-[#d4af37]" />
             </div>
-            <div className="w-full h-1.5 rounded-full bg-zinc-800 overflow-hidden">
-              <div
-                className="h-full bg-gradient-to-r from-emerald-500 to-[#d4af37] transition-all duration-500"
-                style={{ width: `${Math.min(100, distributionPercent)}%` }}
-              />
+            <div className="text-2xl font-extrabold font-mono text-white">
+              {stats?.totalUsers || users.length}
             </div>
+          </div>
+          <div className="mt-3 flex items-center justify-between text-[10px] text-zinc-400 border-t border-zinc-800/80 pt-2 font-mono">
+            <span>{users.filter(u => u.is_active !== false).length} Active</span>
+            <span className="text-zinc-500">{users.filter(u => u.is_active === false).length} Suspended</span>
+          </div>
+        </div>
+
+        {/* 2. Total Claims */}
+        <div className="rounded-2xl bg-[#0c0e14] border border-[#1f2433] p-4.5 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between text-xs text-zinc-400 mb-2">
+              <span className="font-mono text-[11px] uppercase">Total Claims</span>
+              <FileCheck className="w-4 h-4 text-blue-400" />
+            </div>
+            <div className="text-2xl font-extrabold font-mono text-white">
+              {claims.length}
+            </div>
+          </div>
+          <div className="mt-3 flex items-center justify-between text-[10px] text-zinc-400 border-t border-zinc-800/80 pt-2 font-mono">
+            <span>Pool Value</span>
+            <span className="font-bold text-[#fae078]">${totalAllocatedUSD.toLocaleString()}</span>
+          </div>
+        </div>
+
+        {/* 3. Pending Claims */}
+        <div className="rounded-2xl bg-[#0c0e14] border border-amber-500/30 p-4.5 bg-amber-950/10 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between text-xs text-amber-300 mb-2">
+              <span className="font-mono text-[11px] uppercase">Pending Claims</span>
+              <Clock className="w-4 h-4 text-amber-400" />
+            </div>
+            <div className="text-2xl font-extrabold font-mono text-amber-300">
+              {claims.filter((c) => ["Submitted", "Under Review"].includes(c.status)).length}
+            </div>
+          </div>
+          <div className="mt-3 flex items-center justify-between text-[10px] text-amber-400/80 border-t border-amber-500/20 pt-2 font-mono">
+            <span>In Review</span>
+            <span className="font-bold">${totalPendingReviewUSD.toLocaleString()}</span>
+          </div>
+        </div>
+
+        {/* 4. Approved Claims */}
+        <div className="rounded-2xl bg-[#0c0e14] border border-emerald-500/30 p-4.5 bg-emerald-950/10 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between text-xs text-emerald-300 mb-2">
+              <span className="font-mono text-[11px] uppercase">Approved Claims</span>
+              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+            </div>
+            <div className="text-2xl font-extrabold font-mono text-emerald-300">
+              {claims.filter((c) => ["Approved", "Processing", "Distributed"].includes(c.status)).length}
+            </div>
+          </div>
+          <div className="mt-3 flex items-center justify-between text-[10px] text-emerald-400/80 border-t border-emerald-500/20 pt-2 font-mono">
+            <span>Settled / Ready</span>
+            <span className="font-bold">${(totalApprovedProcessingUSD + totalDistributedUSD).toLocaleString()}</span>
+          </div>
+        </div>
+
+        {/* 5. Rejected Claims */}
+        <div className="rounded-2xl bg-[#0c0e14] border border-rose-500/30 p-4.5 bg-rose-950/10 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between text-xs text-rose-300 mb-2">
+              <span className="font-mono text-[11px] uppercase">Rejected Claims</span>
+              <Activity className="w-4 h-4 text-rose-400" />
+            </div>
+            <div className="text-2xl font-extrabold font-mono text-rose-300">
+              {claims.filter((c) => c.status === "Rejected").length}
+            </div>
+          </div>
+          <div className="mt-3 flex items-center justify-between text-[10px] text-rose-400/80 border-t border-rose-500/20 pt-2 font-mono">
+            <span>Declined</span>
+            <span className="font-bold">
+              ${claims.filter((c) => c.status === "Rejected").reduce((sum, c) => sum + c.amount, 0).toLocaleString()}
+            </span>
           </div>
         </div>
       </div>
@@ -747,7 +767,9 @@ export const AdminDashboardPage: React.FC = () => {
           </Link>
         </div>
 
-        {pendingClaims.length === 0 ? (
+        {loading ? (
+          <TableSkeleton columns={7} rows={4} />
+        ) : pendingClaims.length === 0 ? (
           <div className="py-10 text-center text-zinc-500 border border-dashed border-zinc-800 rounded-xl">
             <CheckCircle2 className="w-8 h-8 text-emerald-500/50 mx-auto mb-2" />
             <p className="text-xs font-medium text-zinc-300">Queue Cleared</p>

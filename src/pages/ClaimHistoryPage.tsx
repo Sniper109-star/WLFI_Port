@@ -3,6 +3,7 @@ import { useAuth } from "../context/AuthContext";
 import { Claim, TokenSymbol } from "../types";
 import { TokenIcon } from "../components/ui/TokenIcon";
 import { StatusBadge } from "../components/ui/StatusBadge";
+import { ClaimStatusStepper } from "../components/ui/ClaimStatusStepper";
 import { formatCurrency, formatDate } from "../lib/utils";
 import {
   History,
@@ -237,7 +238,7 @@ export const ClaimHistoryPage: React.FC = () => {
       {/* Claim Detail Modal */}
       {selectedClaimDetail && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="relative w-full max-w-lg rounded-2xl bg-[#0e1017] border border-[#2d3240] shadow-2xl p-6 sm:p-8 text-white">
+          <div className="relative w-full max-w-2xl rounded-2xl bg-[#0e1017] border border-[#2d3240] shadow-2xl p-6 sm:p-8 text-white max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-4 border-b border-zinc-800 mb-5">
               <div className="flex items-center gap-3">
                 <TokenIcon symbol={selectedClaimDetail.token} size="md" />
@@ -253,37 +254,48 @@ export const ClaimHistoryPage: React.FC = () => {
               <StatusBadge status={selectedClaimDetail.status} size="sm" />
             </div>
 
-            <div className="space-y-3 text-xs mb-6">
-              <div className="flex justify-between py-2 border-b border-zinc-800/60">
-                <span className="text-zinc-400">Token</span>
+            {/* Visual Stepper Progression */}
+            <div className="mb-6">
+              <ClaimStatusStepper claim={selectedClaimDetail} />
+            </div>
+
+            <div className="space-y-3 text-xs mb-6 bg-[#0c0e14] p-4 rounded-xl border border-[#1f2433]">
+              <div className="flex justify-between py-1.5 border-b border-zinc-800/60">
+                <span className="text-zinc-400">Token Asset</span>
                 <span className="font-semibold text-white">{selectedClaimDetail.token}</span>
               </div>
-              <div className="flex justify-between py-2 border-b border-zinc-800/60">
+              <div className="flex justify-between py-1.5 border-b border-zinc-800/60">
                 <span className="text-zinc-400">Amount</span>
                 <span className="font-mono font-bold text-[#fae078]">
                   {formatCurrency(selectedClaimDetail.amount, selectedClaimDetail.token)}
                 </span>
               </div>
-              <div className="flex justify-between py-2 border-b border-zinc-800/60">
+              <div className="flex justify-between py-1.5 border-b border-zinc-800/60">
+                <span className="text-zinc-400">Eligibility Status</span>
+                <span className="font-semibold text-emerald-400">{selectedClaimDetail.eligibility_status}</span>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-zinc-800/60">
                 <span className="text-zinc-400">Date Submitted</span>
                 <span className="font-mono text-zinc-300">{formatDate(selectedClaimDetail.submitted_at)}</span>
               </div>
-              <div className="flex justify-between py-2 border-b border-zinc-800/60">
+              <div className="flex justify-between py-1.5 border-b border-zinc-800/60">
                 <span className="text-zinc-400">Date Approved</span>
                 <span className="font-mono text-zinc-300">{formatDate(selectedClaimDetail.approved_at)}</span>
               </div>
-              <div className="flex justify-between py-2 border-b border-zinc-800/60">
+              <div className="flex justify-between py-1.5 border-b border-zinc-800/60">
                 <span className="text-zinc-400">Date Distributed</span>
                 <span className="font-mono text-zinc-300">{formatDate(selectedClaimDetail.distributed_at)}</span>
               </div>
-              <div className="flex flex-col py-2 border-b border-zinc-800/60">
-                <span className="text-zinc-400 mb-1">Distribution Reference</span>
-                <span className="font-mono text-[#fae078] bg-zinc-900 p-2 rounded-lg border border-zinc-800 break-all">
-                  {selectedClaimDetail.distribution_reference || "Pending allocation settlement"}
-                </span>
-              </div>
+              {selectedClaimDetail.distribution_reference && (
+                <div className="flex flex-col py-1.5 border-b border-zinc-800/60">
+                  <span className="text-zinc-400 mb-1">Distribution Reference</span>
+                  <span className="font-mono text-[#fae078] bg-zinc-900 p-2 rounded-lg border border-zinc-800 break-all">
+                    {selectedClaimDetail.distribution_reference}
+                  </span>
+                </div>
+              )}
               {selectedClaimDetail.internal_notes && (
-                <div className="flex flex-col py-2">
+                <div className="flex flex-col py-1.5">
                   <span className="text-zinc-400 mb-1">Internal Notes</span>
                   <span className="text-zinc-300 bg-zinc-900/60 p-2.5 rounded-lg border border-zinc-800">
                     {selectedClaimDetail.internal_notes}

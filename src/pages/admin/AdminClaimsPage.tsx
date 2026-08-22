@@ -5,6 +5,7 @@ import { TokenIcon } from "../../components/ui/TokenIcon";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { ReviewClaimModal } from "../../components/admin/ReviewClaimModal";
 import { AssignClaimModal } from "../../components/admin/AssignClaimModal";
+import { TableSkeleton } from "../../components/ui/TableSkeleton";
 import { formatCurrency, formatDate } from "../../lib/utils";
 import {
   FileCheck,
@@ -151,66 +152,72 @@ export const AdminClaimsPage: React.FC = () => {
 
       {/* Table */}
       <div className="rounded-2xl bg-[#0c0e14] border border-[#1f2433] overflow-hidden shadow-xl">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-zinc-800 bg-[#0e111a] text-zinc-400 uppercase text-[11px] font-mono">
-                <th className="py-3.5 px-4 font-semibold">Claim ID</th>
-                <th className="py-3.5 px-4 font-semibold">Investor Email</th>
-                <th className="py-3.5 px-4 font-semibold">Token</th>
-                <th className="py-3.5 px-4 font-semibold">Amount</th>
-                <th className="py-3.5 px-4 font-semibold">Status</th>
-                <th className="py-3.5 px-4 font-semibold">Distribution Ref</th>
-                <th className="py-3.5 px-4 font-semibold">Updated</th>
-                <th className="py-3.5 px-4 text-right">Review</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-800/60">
-              {filteredClaims.map((claim) => (
-                <tr key={claim.id} className="hover:bg-zinc-900/50 transition-colors">
-                  <td className="py-3.5 px-4 font-mono font-medium text-white">
-                    {claim.id}
-                  </td>
-                  <td className="py-3.5 px-4">
-                    <span className="text-zinc-200 font-medium">{claim.user_email}</span>
-                  </td>
-                  <td className="py-3.5 px-4">
-                    <div className="flex items-center gap-2">
-                      <TokenIcon symbol={claim.token} size="sm" />
-                      <span className="font-semibold text-zinc-100">{claim.token}</span>
-                    </div>
-                  </td>
-                  <td className="py-3.5 px-4 font-mono font-bold text-[#fae078]">
-                    {formatCurrency(claim.amount, claim.token)}
-                  </td>
-                  <td className="py-3.5 px-4">
-                    <StatusBadge status={claim.status} size="sm" />
-                  </td>
-                  <td className="py-3.5 px-4 font-mono text-[11px] text-zinc-400">
-                    {claim.distribution_reference ? (
-                      <span className="text-[#fae078] bg-amber-950/40 px-2 py-0.5 rounded border border-amber-500/20 truncate max-w-[160px] inline-block align-middle">
-                        {claim.distribution_reference}
-                      </span>
-                    ) : (
-                      "—"
-                    )}
-                  </td>
-                  <td className="py-3.5 px-4 font-mono text-zinc-400 text-[11px]">
-                    {formatDate(claim.updated_at)}
-                  </td>
-                  <td className="py-3.5 px-4 text-right">
-                    <button
-                      onClick={() => setSelectedReviewClaim(claim)}
-                      className="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#140f02] bg-gradient-to-r from-[#fae078] via-[#e5c058] to-[#d4af37] hover:brightness-110 shadow"
-                    >
-                      Review
-                    </button>
-                  </td>
+        {loading ? (
+          <div className="p-2">
+            <TableSkeleton columns={8} rows={6} />
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-zinc-800 bg-[#0e111a] text-zinc-400 uppercase text-[11px] font-mono">
+                  <th className="py-3.5 px-4 font-semibold">Claim ID</th>
+                  <th className="py-3.5 px-4 font-semibold">Investor Email</th>
+                  <th className="py-3.5 px-4 font-semibold">Token</th>
+                  <th className="py-3.5 px-4 font-semibold">Amount</th>
+                  <th className="py-3.5 px-4 font-semibold">Status</th>
+                  <th className="py-3.5 px-4 font-semibold">Distribution Ref</th>
+                  <th className="py-3.5 px-4 font-semibold">Updated</th>
+                  <th className="py-3.5 px-4 text-right">Review</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-zinc-800/60">
+                {filteredClaims.map((claim) => (
+                  <tr key={claim.id} className="hover:bg-zinc-900/50 transition-colors">
+                    <td className="py-3.5 px-4 font-mono font-medium text-white">
+                      {claim.id}
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <span className="text-zinc-200 font-medium">{claim.user_email}</span>
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <div className="flex items-center gap-2">
+                        <TokenIcon symbol={claim.token} size="sm" />
+                        <span className="font-semibold text-zinc-100">{claim.token}</span>
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-4 font-mono font-bold text-[#fae078]">
+                      {formatCurrency(claim.amount, claim.token)}
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <StatusBadge status={claim.status} size="sm" />
+                    </td>
+                    <td className="py-3.5 px-4 font-mono text-[11px] text-zinc-400">
+                      {claim.distribution_reference ? (
+                        <span className="text-[#fae078] bg-amber-950/40 px-2 py-0.5 rounded border border-amber-500/20 truncate max-w-[160px] inline-block align-middle">
+                          {claim.distribution_reference}
+                        </span>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    <td className="py-3.5 px-4 font-mono text-zinc-400 text-[11px]">
+                      {formatDate(claim.updated_at)}
+                    </td>
+                    <td className="py-3.5 px-4 text-right">
+                      <button
+                        onClick={() => setSelectedReviewClaim(claim)}
+                        className="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#140f02] bg-gradient-to-r from-[#fae078] via-[#e5c058] to-[#d4af37] hover:brightness-110 shadow"
+                      >
+                        Review
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       {/* Review Modal */}
