@@ -59,7 +59,7 @@ export const AdminAiAdvisorPage: React.FC = () => {
         <button
           onClick={() =>
             runAudit(
-              "Perform a comprehensive compliance and double-claim audit on all submitted USDT and USDC claims."
+              "Perform a comprehensive compliance and double-claim audit on all submitted USDT, USDC, USD1, and WLFI claims."
             )
           }
           className="p-5 rounded-2xl bg-[#0c0e14] border border-[#1f2433] hover:border-amber-500/50 text-left transition-all group"
@@ -79,7 +79,7 @@ export const AdminAiAdvisorPage: React.FC = () => {
         <button
           onClick={() =>
             runAudit(
-              "Evaluate USD1 allocation liquidity velocity and construct a multi-stage disbursement roadmap."
+              "Evaluate USD1 and WLFI allocation liquidity velocity and construct a multi-stage disbursement roadmap."
             )
           }
           className="p-5 rounded-2xl bg-[#0c0e14] border border-[#1f2433] hover:border-emerald-500/50 text-left transition-all group"
@@ -99,7 +99,7 @@ export const AdminAiAdvisorPage: React.FC = () => {
         <button
           onClick={() =>
             runAudit(
-              "Provide an institutional audit summary comparing USDT, USDC, and USD1 allocation ratios against total reserves."
+              "Provide an institutional audit summary comparing USDT, USDC, USD1, and WLFI allocation ratios against total reserves."
             )
           }
           className="p-5 rounded-2xl bg-[#0c0e14] border border-[#1f2433] hover:border-blue-500/50 text-left transition-all group"

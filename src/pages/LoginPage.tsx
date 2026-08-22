@@ -28,22 +28,22 @@ export const LoginPage: React.FC = () => {
     setIsSubmitting(true);
     setError(null);
 
-    const success = await login(email, password);
-    if (success) {
+    const res = await login(email, password);
+    if (res.success) {
       navigate(redirectPath);
     } else {
-      setError("Invalid email or password. Try demo accounts below.");
+      setError(res.error || "Invalid email or password. Try demo accounts below.");
       setIsSubmitting(false);
     }
   };
 
   const handleGoogleLogin = async () => {
     setIsSubmitting(true);
-    const success = await loginWithGoogle();
-    if (success) {
+    const res = await loginWithGoogle();
+    if (res.success) {
       navigate(redirectPath);
     } else {
-      setError("Google authentication failed.");
+      setError(res.error || "Google authentication failed.");
       setIsSubmitting(false);
     }
   };

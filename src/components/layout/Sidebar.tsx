@@ -14,7 +14,10 @@ import {
   ScrollText,
   Bot,
   ShieldAlert,
+  Headphones,
+  MessageSquare,
 } from "lucide-react";
+import { openTawkChat } from "../../lib/tawk";
 
 interface SidebarProps {
   mode?: "user" | "admin";
@@ -29,6 +32,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mode = "user" }) => {
     { label: "Available Claims", icon: Coins, path: "/claims" },
     { label: "Claim History", icon: History, path: "/history" },
     { label: "Profile & KYC", icon: User, path: "/profile" },
+    { label: "Support & Helpdesk", icon: Headphones, path: "/support" },
     { label: "Settings", icon: Settings, path: "/settings" },
   ];
 
@@ -40,6 +44,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mode = "user" }) => {
     { label: "Analytics & AI", icon: BarChart3, path: "/admin/analytics" },
     { label: "AI Advisor", icon: Bot, path: "/admin/ai-advisor" },
     { label: "Audit Logs", icon: ScrollText, path: "/admin/audit" },
+    { label: "Support Desk", icon: Headphones, path: "/support" },
   ];
 
   const items = mode === "admin" ? adminNavItems : userNavItems;
@@ -122,8 +127,32 @@ export const Sidebar: React.FC<SidebarProps> = ({ mode = "user" }) => {
         </div>
       )}
 
+      {/* Tawk.to Live Support Quick Action */}
+      <div className="mt-4 p-3 rounded-xl bg-gradient-to-b from-[#12151e] to-[#0c0e14] border border-[#262c3d] text-xs space-y-2">
+        <div className="flex items-center justify-between">
+          <span className="text-[11px] font-semibold text-white flex items-center gap-1.5">
+            <MessageSquare className="w-3.5 h-3.5 text-[#d4af37]" />
+            Live Protocol Desk
+          </span>
+          <span className="flex items-center gap-1 text-[10px] text-emerald-400 font-mono">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            Online
+          </span>
+        </div>
+        <p className="text-[10px] text-zinc-400 leading-tight">
+          Instant assistance for claims, KYC, and disbursements.
+        </p>
+        <button
+          onClick={() => openTawkChat()}
+          className="w-full py-1.5 px-2.5 rounded-lg bg-[#d4af37]/15 hover:bg-[#d4af37]/25 text-[#fae078] hover:text-white border border-[#d4af37]/40 text-[11px] font-medium transition-all flex items-center justify-center gap-1.5"
+        >
+          <Headphones className="w-3 h-3" />
+          <span>Chat with Agent</span>
+        </button>
+      </div>
+
       {/* V1 Safety Notice */}
-      <div className="mt-4 p-3 rounded-xl bg-zinc-900/40 border border-zinc-800 text-[11px] text-zinc-400 leading-relaxed">
+      <div className="mt-2.5 p-3 rounded-xl bg-zinc-900/40 border border-zinc-800 text-[11px] text-zinc-400 leading-relaxed">
         <div className="flex items-center gap-1.5 text-zinc-300 font-medium mb-1">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
           <span>V1 Web Auth Active</span>

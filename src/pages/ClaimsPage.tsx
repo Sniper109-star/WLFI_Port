@@ -75,7 +75,7 @@ export const ClaimsPage: React.FC = () => {
               Available & Entitled Claims
             </h1>
             <p className="text-xs text-zinc-400 mt-1 max-w-xl">
-              Check your eligibility across USDT, USDC, and USD1. Initiate claims securely with standard legal acknowledgement.
+              Check your eligibility across USDT, USDC, USD1, and WLFI. Initiate claims securely with standard legal acknowledgement.
             </p>
           </div>
 
@@ -129,7 +129,7 @@ export const ClaimsPage: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2">
           {/* Token Filter */}
           <div className="flex items-center gap-1 bg-zinc-900/80 p-1 rounded-xl border border-zinc-800 text-xs">
-            {["ALL", "USDT", "USDC", "USD1"].map((tok) => (
+            {["ALL", "USDT", "USDC", "USD1", "WLFI"].map((tok) => (
               <button
                 key={tok}
                 onClick={() => setSelectedToken(tok)}
@@ -209,7 +209,9 @@ export const ClaimsPage: React.FC = () => {
                             ? "Tether USD"
                             : claim.token === "USDC"
                             ? "USD Coin"
-                            : "World Liberty Dollar"}
+                            : claim.token === "USD1"
+                            ? "World Liberty Dollar"
+                            : "World Liberty Governance"}
                         </span>
                       </div>
                     </div>

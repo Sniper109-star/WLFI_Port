@@ -111,7 +111,7 @@ export const ClaimHistoryPage: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2">
           {/* Token Pills */}
           <div className="flex items-center gap-1 bg-zinc-900/80 p-1 rounded-xl border border-zinc-800 text-xs">
-            {["ALL", "USDT", "USDC", "USD1"].map((tok) => (
+            {["ALL", "USDT", "USDC", "USD1", "WLFI"].map((tok) => (
               <button
                 key={tok}
                 onClick={() => setSelectedToken(tok)}

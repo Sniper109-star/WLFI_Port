@@ -137,7 +137,7 @@ export const AdminDistributionsPage: React.FC = () => {
             ${distributedClaims.reduce((acc, c) => acc + c.amount, 0).toLocaleString()}
           </div>
           <span className="text-[11px] text-zinc-400 mt-1 block">
-            Across USDT, USDC and USD1
+            Across USDT, USDC, USD1, and WLFI
           </span>
         </div>
 

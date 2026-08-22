@@ -1,6 +1,6 @@
 export type UserRole = 'user' | 'admin' | 'super_admin';
 
-export type TokenSymbol = 'USDT' | 'USDC' | 'USD1';
+export type TokenSymbol = 'USDT' | 'USDC' | 'USD1' | 'WLFI';
 
 export type ClaimStatus =
   | 'Available'
@@ -99,4 +99,75 @@ export interface TokenMetadata {
   contractStandard: string;
   chain: string;
   iconBg: string;
+}
+
+// ----------------------------------------------------
+// INVESTMENT ENGINE V1 TYPES
+// ----------------------------------------------------
+export type InvestmentTier = 'Starter' | 'Growth' | 'Premium';
+export type InvestmentStatus = 'Active' | 'Pending' | 'Completed' | 'Rejected' | 'Cancelled';
+
+export interface InvestmentPlan {
+  id: string;
+  name: string;
+  tier: InvestmentTier;
+  badge: string;
+  min_amount: number;
+  max_amount: number | null; // null for unlimited
+  supported_tokens: ('USDT' | 'USDC' | 'USD1')[];
+  weekly_return_rate: number; // e.g. 20 for 20% weekly
+  duration_days: number; // e.g. 7 for weekly cycle
+  description: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface InvestmentPayout {
+  id: string;
+  investment_id: string;
+  cycle_number: number;
+  amount: number;
+  token: 'USDT' | 'USDC' | 'USD1';
+  payout_date: string;
+  status: 'Paid' | 'Scheduled';
+  tx_reference: string;
+}
+
+export interface Investment {
+  id: string;
+  user_id: string;
+  user_email: string;
+  user_name: string;
+  plan_id: string;
+  plan_name: string;
+  plan_tier: InvestmentTier;
+  token: 'USDT' | 'USDC' | 'USD1';
+  amount: number;
+  weekly_return_rate: number;
+  weekly_expected_earning: number;
+  total_earned: number;
+  status: InvestmentStatus;
+  start_date: string;
+  next_return_date: string;
+  last_return_payout_at: string | null;
+  completed_at: string | null;
+  cycles_completed: number;
+  payout_history: InvestmentPayout[];
+  internal_notes?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface InvestmentDashboardStats {
+  total_invested: number;
+  active_investments_count: number;
+  total_weekly_earnings: number;
+  next_return_date: string | null;
+  total_earned_to_date: number;
+  token_breakdown: {
+    usdt: number;
+    usdc: number;
+    usd1: number;
+  };
 }

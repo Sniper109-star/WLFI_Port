@@ -18,7 +18,10 @@ import {
   AlertCircle,
   Layers,
   ArrowRight,
+  Headphones,
+  MessageSquare,
 } from "lucide-react";
+import { openTawkChat } from "../lib/tawk";
 
 export const DashboardPage: React.FC = () => {
   const { user } = useAuth();
@@ -62,6 +65,10 @@ export const DashboardPage: React.FC = () => {
 
   const usd1Available = claims
     .filter((c) => c.token === "USD1" && c.status === "Available")
+    .reduce((acc, c) => acc + c.amount, 0);
+
+  const wlfiAvailable = claims
+    .filter((c) => c.token === "WLFI" && c.status === "Available")
     .reduce((acc, c) => acc + c.amount, 0);
 
   const handleClaimSuccess = (updatedClaim: Claim) => {
@@ -160,7 +167,7 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* Token Specific Available Breakdown */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
           {/* USDT Available */}
           <div className="p-4 rounded-xl bg-[#0e111a] border border-[#1f2433] flex items-center gap-3.5">
             <TokenIcon symbol="USDT" size="md" />
@@ -193,6 +200,17 @@ export const DashboardPage: React.FC = () => {
               </span>
             </div>
           </div>
+
+          {/* WLFI Available */}
+          <div className="p-4 rounded-xl bg-[#0e111a] border border-[#1f2433] flex items-center gap-3.5">
+            <TokenIcon symbol="WLFI" size="md" />
+            <div>
+              <span className="text-[11px] text-zinc-400 block font-medium">WLFI Available</span>
+              <span className="text-lg font-bold font-mono text-[#fae078]">
+                {formatCurrency(wlfiAvailable, "WLFI")}
+              </span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -216,8 +234,8 @@ export const DashboardPage: React.FC = () => {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {(["USDT", "USDC", "USD1"] as TokenSymbol[]).map((tokenSymbol) => {
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          {(["USDT", "USDC", "USD1", "WLFI"] as TokenSymbol[]).map((tokenSymbol) => {
             // Find the primary available or latest claim for this token
             const tokenClaims = claims.filter((c) => c.token === tokenSymbol);
             const activeClaim =
@@ -229,11 +247,11 @@ export const DashboardPage: React.FC = () => {
             return (
               <div
                 key={tokenSymbol}
-                className="relative rounded-2xl bg-[#0c0e14] border border-[#1f2433] p-6 flex flex-col justify-between hover:border-[#2e354a] transition-all group"
+                className="relative rounded-2xl bg-[#0c0e14] border border-[#1f2433] p-5 flex flex-col justify-between hover:border-[#2e354a] transition-all group"
               >
                 <div>
                   {/* Card Header */}
-                  <div className="flex items-center justify-between mb-5">
+                  <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-3">
                       <TokenIcon symbol={tokenSymbol} size="md" />
                       <div>
@@ -243,7 +261,9 @@ export const DashboardPage: React.FC = () => {
                             ? "Tether USD"
                             : tokenSymbol === "USDC"
                             ? "USD Coin"
-                            : "World Liberty Dollar"}
+                            : tokenSymbol === "USD1"
+                            ? "World Liberty Dollar"
+                            : "World Liberty Governance"}
                         </span>
                       </div>
                     </div>
@@ -252,20 +272,20 @@ export const DashboardPage: React.FC = () => {
                       <StatusBadge status={activeClaim.status} size="sm" />
                     ) : (
                       <span className="px-2 py-0.5 text-[11px] rounded-full bg-zinc-800 text-zinc-400 border border-zinc-700">
-                        None Allocated
+                        None
                       </span>
                     )}
                   </div>
 
                   {/* Amount Display */}
-                  <div className="p-4 rounded-xl bg-[#12151e] border border-[#212636] mb-5">
+                  <div className="p-3.5 rounded-xl bg-[#12151e] border border-[#212636] mb-4">
                     <div className="flex justify-between items-center text-[11px] text-zinc-400 mb-1">
                       <span>Allocation Amount</span>
                       <span className="font-mono text-zinc-400">
                         {activeClaim ? activeClaim.id : "—"}
                       </span>
                     </div>
-                    <div className="text-2xl font-extrabold font-mono text-white">
+                    <div className="text-xl font-extrabold font-mono text-white truncate">
                       {activeClaim
                         ? formatCurrency(activeClaim.amount, tokenSymbol)
                         : "0.00 " + tokenSymbol}
@@ -294,14 +314,14 @@ export const DashboardPage: React.FC = () => {
                       className="w-full py-2.5 rounded-xl font-semibold text-xs text-[#140f02] bg-gradient-to-r from-[#fae078] via-[#e5c058] to-[#d4af37] hover:brightness-110 shadow-[0_0_15px_rgba(212,175,55,0.25)] flex items-center justify-center gap-2 transition-all"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
-                      <span>Submit Claim Request</span>
+                      <span>Submit Claim</span>
                     </button>
                   ) : activeClaim ? (
                     <Link
                       to="/history"
                       className="w-full py-2.5 rounded-xl font-medium text-xs text-zinc-300 bg-zinc-900 border border-zinc-700 hover:bg-zinc-800 flex items-center justify-center gap-2 transition-colors"
                     >
-                      <span>Track Status ({activeClaim.status})</span>
+                      <span>Track ({activeClaim.status})</span>
                       <ArrowRight className="w-3.5 h-3.5 text-zinc-400" />
                     </Link>
                   ) : (
@@ -309,7 +329,7 @@ export const DashboardPage: React.FC = () => {
                       disabled
                       className="w-full py-2.5 rounded-xl text-xs text-zinc-400 bg-zinc-900/50 border border-zinc-800 cursor-not-allowed"
                     >
-                      No Allocation Assigned
+                      No Allocation
                     </button>
                   )}
                 </div>
@@ -384,6 +404,45 @@ export const DashboardPage: React.FC = () => {
               ))}
             </tbody>
           </table>
+        </div>
+      </div>
+
+      {/* 24/7 Live Support & Ticketing Desk Card */}
+      <div className="rounded-2xl bg-gradient-to-r from-[#101420] via-[#141926] to-[#101420] border border-[#273045] p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg">
+        <div className="flex items-center gap-4">
+          <div className="p-3 rounded-xl bg-amber-950/60 border border-amber-500/30 text-[#d4af37] shrink-0">
+            <Headphones className="w-6 h-6" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h3 className="text-sm sm:text-base font-bold text-white">
+                Need Help With Your Claim Allocation?
+              </h3>
+              <span className="flex items-center gap-1 text-[10px] text-emerald-400 font-mono bg-emerald-950/80 px-2 py-0.5 rounded-full border border-emerald-500/30">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                Specialist Online
+              </span>
+            </div>
+            <p className="text-xs text-zinc-400 mt-0.5">
+              Protocol engineers and compliance specialists are available 24/7 on live chat and ticket desk.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2.5 w-full sm:w-auto shrink-0">
+          <button
+            onClick={() => openTawkChat()}
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs text-[#140f02] bg-gradient-to-r from-[#fae078] via-[#e5c058] to-[#d4af37] hover:brightness-110 shadow-md transition-all whitespace-nowrap"
+          >
+            <MessageSquare className="w-3.5 h-3.5" />
+            <span>Chat Live</span>
+          </button>
+          <Link
+            to="/support"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center px-4 py-2.5 rounded-xl font-medium text-xs text-zinc-300 hover:text-white bg-zinc-900 border border-zinc-700 hover:border-zinc-500 transition-colors whitespace-nowrap"
+          >
+            Support Center
+          </Link>
         </div>
       </div>
 

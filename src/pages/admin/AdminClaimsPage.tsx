@@ -86,7 +86,7 @@ export const AdminClaimsPage: React.FC = () => {
               Claim Management & Approval Pipeline
             </h1>
             <p className="text-xs text-zinc-400 mt-1 max-w-xl">
-              Inspect all institutional and community allocations across USDT, USDC, and USD1. Approve claims and dispatch settlement references.
+              Inspect all institutional and community allocations across USDT, USDC, USD1, and WLFI. Approve claims and dispatch settlement references.
             </p>
           </div>
 
@@ -105,7 +105,7 @@ export const AdminClaimsPage: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2">
           {/* Token Filter */}
           <div className="flex items-center gap-1 bg-zinc-900/80 p-1 rounded-xl border border-zinc-800 text-xs">
-            {["ALL", "USDT", "USDC", "USD1"].map((tok) => (
+            {["ALL", "USDT", "USDC", "USD1", "WLFI"].map((tok) => (
               <button
                 key={tok}
                 onClick={() => setSelectedToken(tok)}

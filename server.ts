@@ -3,7 +3,19 @@ import path from "path";
 import { createServer as createViteServer } from "vite";
 import dotenv from "dotenv";
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
-import { User, Claim, ClaimEvent, AuditLog, PlatformAnalytics, TokenSymbol, ClaimStatus } from "./src/types";
+import {
+  User,
+  Claim,
+  ClaimEvent,
+  AuditLog,
+  PlatformAnalytics,
+  TokenSymbol,
+  ClaimStatus,
+  InvestmentPlan,
+  Investment,
+  InvestmentPayout,
+  InvestmentDashboardStats,
+} from "./src/types";
 
 dotenv.config();
 
@@ -28,6 +40,8 @@ interface Database {
   claims: Claim[];
   claimEvents: ClaimEvent[];
   auditLogs: AuditLog[];
+  investmentPlans: InvestmentPlan[];
+  investments: Investment[];
   passwords: Record<string, string>; // email -> password hash/string
 }
 
@@ -156,6 +170,23 @@ const db: Database = {
       internal_notes: "USD1 Institutional Tier Allocation.",
       created_at: new Date(Date.now() - 4 * 86400000).toISOString(),
       updated_at: new Date(Date.now() - 4 * 86400000).toISOString(),
+    },
+    {
+      id: "CLM-WLFI-8924",
+      user_id: "usr_william_02",
+      user_email: "williamciti703@gmail.com",
+      user_name: "William Citi",
+      token: "WLFI",
+      amount: 250000.0,
+      status: "Available",
+      eligibility_status: "Eligible",
+      submitted_at: null,
+      approved_at: null,
+      distributed_at: null,
+      distribution_reference: null,
+      internal_notes: "World Liberty Financial Governance & Founder Allocation.",
+      created_at: new Date(Date.now() - 3 * 86400000).toISOString(),
+      updated_at: new Date(Date.now() - 3 * 86400000).toISOString(),
     },
     {
       id: "CLM-WLFI-7814",
@@ -340,6 +371,170 @@ const db: Database = {
       created_at: new Date(Date.now() - 10 * 86400000).toISOString(),
     },
   ],
+  investmentPlans: [
+    {
+      id: "plan-starter",
+      name: "Starter",
+      tier: "Starter",
+      badge: "🥉 Starter",
+      min_amount: 50,
+      max_amount: 500,
+      supported_tokens: ["USDT", "USDC", "USD1"],
+      weekly_return_rate: 20,
+      duration_days: 7,
+      description: "Entry-tier capital allocation with 20% weekly returns, 7-day compounding cycles, and automated treasury disbursement.",
+      is_active: true,
+      created_at: new Date(Date.now() - 30 * 86400000).toISOString(),
+      updated_at: new Date().toISOString(),
+    },
+    {
+      id: "plan-growth",
+      name: "Growth",
+      tier: "Growth",
+      badge: "🥈 Growth",
+      min_amount: 700,
+      max_amount: 3000,
+      supported_tokens: ["USDT", "USDC", "USD1"],
+      weekly_return_rate: 45,
+      duration_days: 7,
+      description: "Accelerated capital growth tier generating 45% weekly yields across stable liquidity reserves with dedicated priority settlement.",
+      is_active: true,
+      created_at: new Date(Date.now() - 30 * 86400000).toISOString(),
+      updated_at: new Date().toISOString(),
+    },
+    {
+      id: "plan-premium",
+      name: "Premium",
+      tier: "Premium",
+      badge: "🥇 Premium",
+      min_amount: 5000,
+      max_amount: null, // Unlimited
+      supported_tokens: ["USDT", "USDC", "USD1"],
+      weekly_return_rate: 70,
+      duration_days: 7,
+      description: "Institutional high-yield allocation tier with premium weekly returns, unlimited deposit ceiling, and VIP liquidity concierge.",
+      is_active: true,
+      created_at: new Date(Date.now() - 30 * 86400000).toISOString(),
+      updated_at: new Date().toISOString(),
+    },
+  ],
+  investments: [
+    {
+      id: "INV-WLFI-301",
+      user_id: "usr_william_02",
+      user_email: "williamciti703@gmail.com",
+      user_name: "William Citi",
+      plan_id: "plan-growth",
+      plan_name: "Growth",
+      plan_tier: "Growth",
+      token: "USDC",
+      amount: 2000,
+      weekly_return_rate: 45,
+      weekly_expected_earning: 900,
+      total_earned: 900,
+      status: "Active",
+      start_date: new Date(Date.now() - 6 * 86400000).toISOString(),
+      next_return_date: new Date(Date.now() + 1 * 86400000).toISOString(),
+      last_return_payout_at: new Date(Date.now() - 6 * 86400000).toISOString(),
+      completed_at: null,
+      cycles_completed: 1,
+      payout_history: [
+        {
+          id: "PAY-WLFI-901",
+          investment_id: "INV-WLFI-301",
+          cycle_number: 1,
+          amount: 900,
+          token: "USDC",
+          payout_date: new Date(Date.now() - 6 * 86400000).toISOString(),
+          status: "Paid",
+          tx_reference: "TX-PAY-0x88f192b0c1",
+        },
+      ],
+      internal_notes: "Initial Growth Plan subscription.",
+      created_at: new Date(Date.now() - 6 * 86400000).toISOString(),
+      updated_at: new Date().toISOString(),
+    },
+    {
+      id: "INV-WLFI-302",
+      user_id: "usr_william_02",
+      user_email: "williamciti703@gmail.com",
+      user_name: "William Citi",
+      plan_id: "plan-starter",
+      plan_name: "Starter",
+      plan_tier: "Starter",
+      token: "USD1",
+      amount: 500,
+      weekly_return_rate: 20,
+      weekly_expected_earning: 100,
+      total_earned: 200,
+      status: "Active",
+      start_date: new Date(Date.now() - 14 * 86400000).toISOString(),
+      next_return_date: new Date(Date.now() + 3 * 86400000).toISOString(),
+      last_return_payout_at: new Date(Date.now() - 7 * 86400000).toISOString(),
+      completed_at: null,
+      cycles_completed: 2,
+      payout_history: [
+        {
+          id: "PAY-WLFI-902",
+          investment_id: "INV-WLFI-302",
+          cycle_number: 1,
+          amount: 100,
+          token: "USD1",
+          payout_date: new Date(Date.now() - 14 * 86400000).toISOString(),
+          status: "Paid",
+          tx_reference: "TX-PAY-0x1a87bf099",
+        },
+        {
+          id: "PAY-WLFI-903",
+          investment_id: "INV-WLFI-302",
+          cycle_number: 2,
+          amount: 100,
+          token: "USD1",
+          payout_date: new Date(Date.now() - 7 * 86400000).toISOString(),
+          status: "Paid",
+          tx_reference: "TX-PAY-0x76c5aa012",
+        },
+      ],
+      internal_notes: "USD1 Starter Allocation cycle.",
+      created_at: new Date(Date.now() - 14 * 86400000).toISOString(),
+      updated_at: new Date().toISOString(),
+    },
+    {
+      id: "INV-WLFI-303",
+      user_id: "usr_sarah_03",
+      user_email: "sarah.vance@libertycapital.io",
+      user_name: "Sarah Vance",
+      plan_id: "plan-premium",
+      plan_name: "Premium",
+      plan_tier: "Premium",
+      token: "USDT",
+      amount: 10000,
+      weekly_return_rate: 70,
+      weekly_expected_earning: 7000,
+      total_earned: 7000,
+      status: "Active",
+      start_date: new Date(Date.now() - 5 * 86400000).toISOString(),
+      next_return_date: new Date(Date.now() + 2 * 86400000).toISOString(),
+      last_return_payout_at: new Date(Date.now() - 5 * 86400000).toISOString(),
+      completed_at: null,
+      cycles_completed: 1,
+      payout_history: [
+        {
+          id: "PAY-WLFI-904",
+          investment_id: "INV-WLFI-303",
+          cycle_number: 1,
+          amount: 7000,
+          token: "USDT",
+          payout_date: new Date(Date.now() - 5 * 86400000).toISOString(),
+          status: "Paid",
+          tx_reference: "TX-PAY-0x9812ccdd4",
+        },
+      ],
+      internal_notes: "Institutional VIP allocation.",
+      created_at: new Date(Date.now() - 5 * 86400000).toISOString(),
+      updated_at: new Date().toISOString(),
+    },
+  ],
 };
 
 // Helper: Record an Audit Log
@@ -373,7 +568,7 @@ function recordAudit(
 
 // Sign Up
 app.post("/api/auth/signup", (req: Request, res: Response) => {
-  const { email, full_name, password, country } = req.body;
+  const { email, full_name, password, country, role } = req.body;
   if (!email || !full_name || !password) {
     return res.status(400).json({ error: "Please provide all required fields." });
   }
@@ -387,7 +582,7 @@ app.post("/api/auth/signup", (req: Request, res: Response) => {
     id: `usr_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
     email: email.toLowerCase(),
     full_name,
-    role: "user",
+    role: role === "admin" ? "admin" : "user",
     is_active: true,
     email_verified: true,
     country: country || "United States",
@@ -399,7 +594,7 @@ app.post("/api/auth/signup", (req: Request, res: Response) => {
   db.users.push(newUser);
   db.passwords[newUser.email] = password;
 
-  // Give new user default initial available claims so they can test immediately!
+  // Give new user default initial available claims across all 4 tokens!
   const defaultClaims: Claim[] = [
     {
       id: `CLM-WLFI-${Math.floor(1000 + Math.random() * 9000)}`,
@@ -449,6 +644,23 @@ app.post("/api/auth/signup", (req: Request, res: Response) => {
       distributed_at: null,
       distribution_reference: null,
       internal_notes: "Welcome Allocation - USD1 Staking Grant",
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    },
+    {
+      id: `CLM-WLFI-${Math.floor(1000 + Math.random() * 9000)}`,
+      user_id: newUser.id,
+      user_email: newUser.email,
+      user_name: newUser.full_name,
+      token: "WLFI",
+      amount: 100000.0,
+      status: "Available",
+      eligibility_status: "Eligible",
+      submitted_at: null,
+      approved_at: null,
+      distributed_at: null,
+      distribution_reference: null,
+      internal_notes: "Welcome Allocation - WLFI Governance Grant",
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     },
@@ -785,6 +997,12 @@ app.get("/api/admin/stats", (req: Request, res: Response) => {
       distributed: db.claims.filter((c) => c.token === "USD1" && c.status === "Distributed").reduce((acc, c) => acc + c.amount, 0),
       pending: db.claims.filter((c) => c.token === "USD1" && ["Submitted", "Under Review", "Approved", "Processing"].includes(c.status)).reduce((acc, c) => acc + c.amount, 0),
     },
+    WLFI: {
+      amount: db.claims.filter((c) => c.token === "WLFI").reduce((acc, c) => acc + c.amount, 0),
+      count: db.claims.filter((c) => c.token === "WLFI").length,
+      distributed: db.claims.filter((c) => c.token === "WLFI" && c.status === "Distributed").reduce((acc, c) => acc + c.amount, 0),
+      pending: db.claims.filter((c) => c.token === "WLFI" && ["Submitted", "Under Review", "Approved", "Processing"].includes(c.status)).reduce((acc, c) => acc + c.amount, 0),
+    },
   };
 
   // Generate 14-day chronological distribution and claim status timeline
@@ -793,6 +1011,7 @@ app.get("/api/admin/stats", (req: Request, res: Response) => {
   let cumDistributedUSDT = 0;
   let cumDistributedUSDC = 0;
   let cumDistributedUSD1 = 0;
+  let cumDistributedWLFI = 0;
 
   for (let i = 13; i >= 0; i--) {
     const targetDate = new Date(now.getTime() - i * 86400000);
@@ -809,16 +1028,18 @@ app.get("/api/admin/stats", (req: Request, res: Response) => {
     const dayUSDT = dayDistributedClaims.filter((c) => c.token === "USDT").reduce((s, c) => s + c.amount, 0);
     const dayUSDC = dayDistributedClaims.filter((c) => c.token === "USDC").reduce((s, c) => s + c.amount, 0);
     const dayUSD1 = dayDistributedClaims.filter((c) => c.token === "USD1").reduce((s, c) => s + c.amount, 0);
+    const dayWLFI = dayDistributedClaims.filter((c) => c.token === "WLFI").reduce((s, c) => s + c.amount, 0);
 
     // Fallback baseline trend so charts show historical progression curves clearly
     const baselineDailyFactor = Math.sin((14 - i) / 3) * 15000 + 20000;
-    const dailyDistributed = dayUSDT + dayUSDC + dayUSD1 + (i > 2 ? Math.round(baselineDailyFactor * (1 - i / 18)) : 0);
+    const dailyDistributed = dayUSDT + dayUSDC + dayUSD1 + dayWLFI + (i > 2 ? Math.round(baselineDailyFactor * (1 - i / 18)) : 0);
 
     cumDistributedUSDT += dayUSDT + (i > 3 ? 8000 : 2000);
     cumDistributedUSDC += dayUSDC + (i > 3 ? 6000 : 1500);
     cumDistributedUSD1 += dayUSD1 + (i > 3 ? 12000 : 4000);
+    cumDistributedWLFI += dayWLFI + (i > 3 ? 25000 : 8000);
 
-    const cumulativeTotal = cumDistributedUSDT + cumDistributedUSDC + cumDistributedUSD1;
+    const cumulativeTotal = cumDistributedUSDT + cumDistributedUSDC + cumDistributedUSD1 + cumDistributedWLFI;
 
     timeline.push({
       date: dateLabel,
@@ -828,6 +1049,7 @@ app.get("/api/admin/stats", (req: Request, res: Response) => {
       usdtDistributed: cumDistributedUSDT,
       usdcDistributed: cumDistributedUSDC,
       usd1Distributed: cumDistributedUSD1,
+      wlfiDistributed: cumDistributedWLFI,
       claimsSubmitted: Math.max(1, (14 - i) % 4 + 1),
       claimsSettled: Math.max(0, Math.floor((14 - i) / 3)),
       underReviewValue: Math.max(10000, 75000 - i * 3000),
@@ -1113,6 +1335,425 @@ app.get("/api/admin/claim-events/:claimId", (req: Request, res: Response) => {
   const events = db.claimEvents.filter((e) => e.claim_id === claimId);
   res.json({ events });
 });
+
+// ----------------------------------------------------
+// INVESTMENT ENGINE V1 API ROUTES
+// ----------------------------------------------------
+
+// Get Investment Plans (Users & Public: Active only / Admin: All)
+app.get("/api/investments/plans", (req: Request, res: Response) => {
+  const includeInactive = req.query.include_inactive === "true";
+  if (includeInactive) {
+    return res.json({ plans: db.investmentPlans });
+  }
+  const activePlans = db.investmentPlans.filter((p) => p.is_active);
+  res.json({ plans: activePlans });
+});
+
+// Get User's Investments and Dashboard Stats
+app.get("/api/investments/my", (req: Request, res: Response) => {
+  const userId = (req.query.userId as string) || "usr_william_02";
+  const userInvestments = db.investments.filter((i) => i.user_id === userId);
+
+  const activeInvestments = userInvestments.filter((i) => i.status === "Active");
+  const totalInvested = activeInvestments.reduce((sum, i) => sum + i.amount, 0);
+  const totalWeeklyEarnings = activeInvestments.reduce((sum, i) => sum + i.weekly_expected_earning, 0);
+  const totalEarnedToDate = userInvestments.reduce((sum, i) => sum + (i.total_earned || 0), 0);
+
+  // Find the earliest upcoming next_return_date among active investments
+  const sortedUpcoming = activeInvestments
+    .map((i) => new Date(i.next_return_date).getTime())
+    .filter((time) => !isNaN(time))
+    .sort((a, b) => a - b);
+
+  const nextReturnDate = sortedUpcoming.length > 0 ? new Date(sortedUpcoming[0]).toISOString() : null;
+
+  const stats: InvestmentDashboardStats = {
+    total_invested: totalInvested,
+    active_investments_count: activeInvestments.length,
+    total_weekly_earnings: totalWeeklyEarnings,
+    next_return_date: nextReturnDate,
+    total_earned_to_date: totalEarnedToDate,
+    token_breakdown: {
+      usdt: activeInvestments.filter((i) => i.token === "USDT").reduce((sum, i) => sum + i.amount, 0),
+      usdc: activeInvestments.filter((i) => i.token === "USDC").reduce((sum, i) => sum + i.amount, 0),
+      usd1: activeInvestments.filter((i) => i.token === "USD1").reduce((sum, i) => sum + i.amount, 0),
+    },
+  };
+
+  res.json({
+    investments: userInvestments,
+    stats,
+  });
+});
+
+// Create New Investment (Workflow: Choose Plan -> Select Token -> Enter Amount -> Confirm -> Active Investment)
+app.post("/api/investments/create", (req: Request, res: Response) => {
+  const { plan_id, token, amount, userId, userEmail, userName, notes } = req.body;
+
+  if (!plan_id || !token || !amount) {
+    return res.status(400).json({ error: "Plan ID, token (USDT/USDC/USD1), and amount are required." });
+  }
+
+  const validTokens = ["USDT", "USDC", "USD1"];
+  if (!validTokens.includes(token)) {
+    return res.status(400).json({ error: "Invalid token selected. Allowed tokens: USDT, USDC, USD1." });
+  }
+
+  const plan = db.investmentPlans.find((p) => p.id === plan_id);
+  if (!plan) {
+    return res.status(404).json({ error: "Selected investment plan not found." });
+  }
+
+  if (!plan.is_active) {
+    return res.status(400).json({ error: "This investment plan is currently inactive." });
+  }
+
+  const numAmount = Number(amount);
+  if (isNaN(numAmount) || numAmount <= 0) {
+    return res.status(400).json({ error: "Please enter a valid investment amount." });
+  }
+
+  if (numAmount < plan.min_amount) {
+    return res.status(400).json({
+      error: `Minimum investment for ${plan.name} is $${plan.min_amount.toLocaleString()}.`,
+    });
+  }
+
+  if (plan.max_amount !== null && numAmount > plan.max_amount) {
+    return res.status(400).json({
+      error: `Maximum investment for ${plan.name} is $${plan.max_amount.toLocaleString()}.`,
+    });
+  }
+
+  // Resolve user
+  const effectiveUserId = userId || "usr_william_02";
+  const user = db.users.find((u) => u.id === effectiveUserId);
+  const effectiveEmail = user?.email || userEmail || "williamciti703@gmail.com";
+  const effectiveName = user?.full_name || userName || "William Citi";
+
+  const weeklyExpected = numAmount * (plan.weekly_return_rate / 100);
+  const startDate = new Date().toISOString();
+  // 7 days weekly cycle
+  const nextReturnDate = new Date(Date.now() + 7 * 86400000).toISOString();
+
+  const newInvestment: Investment = {
+    id: `INV-WLFI-${Math.floor(1000 + Math.random() * 9000)}`,
+    user_id: effectiveUserId,
+    user_email: effectiveEmail,
+    user_name: effectiveName,
+    plan_id: plan.id,
+    plan_name: plan.name,
+    plan_tier: plan.tier,
+    token: token as "USDT" | "USDC" | "USD1",
+    amount: numAmount,
+    weekly_return_rate: plan.weekly_return_rate,
+    weekly_expected_earning: weeklyExpected,
+    total_earned: 0,
+    status: "Active",
+    start_date: startDate,
+    next_return_date: nextReturnDate,
+    last_return_payout_at: null,
+    completed_at: null,
+    cycles_completed: 0,
+    payout_history: [],
+    internal_notes: notes || `Invested in ${plan.name} with ${token}`,
+    created_at: startDate,
+    updated_at: startDate,
+  };
+
+  db.investments.unshift(newInvestment);
+
+  recordAudit(
+    effectiveUserId,
+    effectiveEmail,
+    "USER_STATUS_CHANGE" as any,
+    `Activated ${plan.badge} investment of $${numAmount.toLocaleString()} ${token} (${plan.weekly_return_rate}% weekly return)`,
+    req.ip || "127.0.0.1",
+    { investment_id: newInvestment.id, plan_id: plan.id, amount: numAmount, token }
+  );
+
+  res.status(201).json({
+    success: true,
+    investment: newInvestment,
+    message: `Successfully allocated $${numAmount.toLocaleString()} ${token} into ${plan.name} plan!`,
+  });
+});
+
+// User Claim / Harvest Weekly Return
+app.post("/api/investments/:id/claim-return", (req: Request, res: Response) => {
+  const { id } = req.params;
+  const investment = db.investments.find((i) => i.id === id);
+
+  if (!investment) {
+    return res.status(404).json({ error: "Investment not found." });
+  }
+
+  if (investment.status !== "Active") {
+    return res.status(400).json({ error: "Only active investments can harvest weekly returns." });
+  }
+
+  const payoutAmount = investment.weekly_expected_earning;
+  const cycleNumber = investment.cycles_completed + 1;
+  const now = new Date().toISOString();
+  const nextReturn = new Date(Date.now() + 7 * 86400000).toISOString();
+
+  const payout: InvestmentPayout = {
+    id: `PAY-WLFI-${Math.floor(1000 + Math.random() * 9000)}`,
+    investment_id: investment.id,
+    cycle_number: cycleNumber,
+    amount: payoutAmount,
+    token: investment.token,
+    payout_date: now,
+    status: "Paid",
+    tx_reference: `TX-PAY-0x${Math.random().toString(16).substr(2, 8)}`,
+  };
+
+  investment.cycles_completed += 1;
+  investment.total_earned += payoutAmount;
+  investment.last_return_payout_at = now;
+  investment.next_return_date = nextReturn;
+  investment.payout_history.unshift(payout);
+  investment.updated_at = now;
+
+  recordAudit(
+    investment.user_id,
+    investment.user_email,
+    "DISTRIBUTION_UPDATE",
+    `Claimed weekly return cycle #${cycleNumber} of $${payoutAmount.toLocaleString()} ${investment.token} for ${investment.id}`,
+    req.ip || "127.0.0.1",
+    { investment_id: investment.id, payout_id: payout.id, amount: payoutAmount }
+  );
+
+  res.json({
+    success: true,
+    payout,
+    investment,
+    message: `Harvested $${payoutAmount.toLocaleString()} ${investment.token} weekly return successfully!`,
+  });
+});
+
+// Admin: Get all investments across the platform
+app.get("/api/admin/investments", (req: Request, res: Response) => {
+  const status = req.query.status as string;
+  const planId = req.query.planId as string;
+  const token = req.query.token as string;
+  const search = ((req.query.search as string) || "").toLowerCase();
+
+  let list = [...db.investments];
+
+  if (status && status !== "ALL") {
+    list = list.filter((i) => i.status === status);
+  }
+  if (planId && planId !== "ALL") {
+    list = list.filter((i) => i.plan_id === planId);
+  }
+  if (token && token !== "ALL") {
+    list = list.filter((i) => i.token === token);
+  }
+  if (search) {
+    list = list.filter(
+      (i) =>
+        i.id.toLowerCase().includes(search) ||
+        i.user_email.toLowerCase().includes(search) ||
+        i.user_name.toLowerCase().includes(search) ||
+        i.plan_name.toLowerCase().includes(search)
+    );
+  }
+
+  const totalPlatformInvested = db.investments
+    .filter((i) => i.status === "Active")
+    .reduce((sum, i) => sum + i.amount, 0);
+  const totalWeeklyObligation = db.investments
+    .filter((i) => i.status === "Active")
+    .reduce((sum, i) => sum + i.weekly_expected_earning, 0);
+  const totalReturnsPaid = db.investments.reduce((sum, i) => sum + (i.total_earned || 0), 0);
+
+  res.json({
+    investments: list,
+    stats: {
+      total_platform_invested: totalPlatformInvested,
+      active_investments_count: db.investments.filter((i) => i.status === "Active").length,
+      total_weekly_obligation: totalWeeklyObligation,
+      total_returns_paid: totalReturnsPaid,
+      total_investors: new Set(db.investments.map((i) => i.user_id)).size,
+    },
+  });
+});
+
+// Admin: Create New Plan
+app.post("/api/admin/investments/plans", (req: Request, res: Response) => {
+  const { name, tier, badge, min_amount, max_amount, supported_tokens, weekly_return_rate, duration_days, description } = req.body;
+
+  if (!name || !weekly_return_rate || min_amount === undefined) {
+    return res.status(400).json({ error: "Name, weekly return rate, and minimum amount are required." });
+  }
+
+  const id = `plan-${name.toLowerCase().replace(/[^a-z0-9]/g, "-")}-${Date.now().toString(36)}`;
+  const newPlan: InvestmentPlan = {
+    id,
+    name,
+    tier: tier || "Starter",
+    badge: badge || `✨ ${name}`,
+    min_amount: Number(min_amount),
+    max_amount: max_amount ? Number(max_amount) : null,
+    supported_tokens: supported_tokens || ["USDT", "USDC", "USD1"],
+    weekly_return_rate: Number(weekly_return_rate),
+    duration_days: Number(duration_days) || 7,
+    description: description || `Custom ${name} investment tier`,
+    is_active: true,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  };
+
+  db.investmentPlans.push(newPlan);
+
+  recordAudit(
+    "usr_admin_01",
+    "admin@worldlibertyfinancial.com",
+    "ADMIN_CHANGE",
+    `Created new investment plan: ${newPlan.name} (${newPlan.weekly_return_rate}% weekly rate)`,
+    req.ip || "127.0.0.1",
+    { plan_id: newPlan.id }
+  );
+
+  res.status(201).json({ success: true, plan: newPlan });
+});
+
+// Admin: Edit Plan (Set weekly rate, limits, activate/deactivate)
+app.put("/api/admin/investments/plans/:id", (req: Request, res: Response) => {
+  const { id } = req.params;
+  const plan = db.investmentPlans.find((p) => p.id === id);
+
+  if (!plan) {
+    return res.status(404).json({ error: "Plan not found." });
+  }
+
+  const { name, weekly_return_rate, min_amount, max_amount, is_active, description, badge } = req.body;
+
+  if (name !== undefined) plan.name = name;
+  if (weekly_return_rate !== undefined) plan.weekly_return_rate = Number(weekly_return_rate);
+  if (min_amount !== undefined) plan.min_amount = Number(min_amount);
+  if (max_amount !== undefined) plan.max_amount = max_amount === null || max_amount === "" ? null : Number(max_amount);
+  if (is_active !== undefined) plan.is_active = Boolean(is_active);
+  if (description !== undefined) plan.description = description;
+  if (badge !== undefined) plan.badge = badge;
+  plan.updated_at = new Date().toISOString();
+
+  recordAudit(
+    "usr_admin_01",
+    "admin@worldlibertyfinancial.com",
+    "ADMIN_CHANGE",
+    `Updated investment plan: ${plan.name} (${plan.weekly_return_rate}% weekly, active: ${plan.is_active})`,
+    req.ip || "127.0.0.1",
+    { plan_id: plan.id, updated_rate: plan.weekly_return_rate }
+  );
+
+  res.json({ success: true, plan });
+});
+
+// Admin: Toggle Plan Active / Inactive
+app.delete("/api/admin/investments/plans/:id", (req: Request, res: Response) => {
+  const { id } = req.params;
+  const plan = db.investmentPlans.find((p) => p.id === id);
+
+  if (!plan) {
+    return res.status(404).json({ error: "Plan not found." });
+  }
+
+  plan.is_active = !plan.is_active;
+  plan.updated_at = new Date().toISOString();
+
+  recordAudit(
+    "usr_admin_01",
+    "admin@worldlibertyfinancial.com",
+    "ADMIN_CHANGE",
+    `Toggled plan status for ${plan.name} to ${plan.is_active ? "Active" : "Inactive"}`,
+    req.ip || "127.0.0.1",
+    { plan_id: plan.id, is_active: plan.is_active }
+  );
+
+  res.json({ success: true, plan, is_active: plan.is_active });
+});
+
+// Admin: Update Investment Status (Approve / Reject / Complete / Cancel)
+app.post("/api/admin/investments/:id/status", (req: Request, res: Response) => {
+  const { id } = req.params;
+  const { status, adminNotes } = req.body;
+
+  const investment = db.investments.find((i) => i.id === id);
+  if (!investment) {
+    return res.status(404).json({ error: "Investment not found." });
+  }
+
+  const prevStatus = investment.status;
+  investment.status = status;
+  investment.updated_at = new Date().toISOString();
+  if (adminNotes) investment.internal_notes = adminNotes;
+  if (status === "Completed") investment.completed_at = new Date().toISOString();
+
+  recordAudit(
+    "usr_admin_01",
+    "admin@worldlibertyfinancial.com",
+    "ADMIN_CHANGE",
+    `Updated investment ${investment.id} status from ${prevStatus} to ${status}`,
+    req.ip || "127.0.0.1",
+    { investment_id: investment.id, prevStatus, status }
+  );
+
+  res.json({ success: true, investment });
+});
+
+// Admin: Distribute Weekly Returns Batch (Simulate or Execute Return Schedule Payouts)
+app.post("/api/admin/investments/distribute-returns", (req: Request, res: Response) => {
+  const activeInvestments = db.investments.filter((i) => i.status === "Active");
+  let paidCount = 0;
+  let totalDistributed = 0;
+  const now = new Date().toISOString();
+
+  activeInvestments.forEach((inv) => {
+    const payoutAmount = inv.weekly_expected_earning;
+    const cycleNum = inv.cycles_completed + 1;
+
+    const payout: InvestmentPayout = {
+      id: `PAY-BATCH-${Math.floor(1000 + Math.random() * 9000)}`,
+      investment_id: inv.id,
+      cycle_number: cycleNum,
+      amount: payoutAmount,
+      token: inv.token,
+      payout_date: now,
+      status: "Paid",
+      tx_reference: `TX-BATCH-0x${Math.random().toString(16).substr(2, 8)}`,
+    };
+
+    inv.cycles_completed += 1;
+    inv.total_earned += payoutAmount;
+    inv.last_return_payout_at = now;
+    inv.next_return_date = new Date(Date.now() + 7 * 86400000).toISOString();
+    inv.payout_history.unshift(payout);
+    inv.updated_at = now;
+
+    paidCount += 1;
+    totalDistributed += payoutAmount;
+  });
+
+  recordAudit(
+    "usr_admin_01",
+    "admin@worldlibertyfinancial.com",
+    "DISTRIBUTION_UPDATE",
+    `Executed weekly return distribution batch: ${paidCount} investments paid ($${totalDistributed.toLocaleString()})`,
+    req.ip || "127.0.0.1",
+    { paid_count: paidCount, total_distributed: totalDistributed }
+  );
+
+  res.json({
+    success: true,
+    paid_count: paidCount,
+    total_distributed: totalDistributed,
+    message: `Successfully processed weekly return payouts for ${paidCount} active investments ($${totalDistributed.toLocaleString()} disbursed).`,
+  });
+});
+
 
 // ----------------------------------------------------
 // GEMINI INTELLIGENCE & AI AUDITOR ROUTES

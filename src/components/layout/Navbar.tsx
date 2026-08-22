@@ -11,7 +11,10 @@ import {
   Layers,
   Sparkles,
   Zap,
+  Headphones,
+  MessageSquare,
 } from "lucide-react";
+import { openTawkChat } from "../../lib/tawk";
 
 export const Navbar: React.FC = () => {
   const { user, isAuthenticated, isAdmin, logout, switchDemoUser } = useAuth();
@@ -73,16 +76,32 @@ export const Navbar: React.FC = () => {
           >
             About
           </a>
-          <a
-            href="/#support"
-            className="px-3 py-1.5 rounded-lg text-zinc-300 hover:text-white transition-colors"
+          <Link
+            to="/support"
+            className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${
+              isActive("/support")
+                ? "text-[#d4af37] font-semibold"
+                : "text-zinc-300 hover:text-white"
+            }`}
           >
-            Support
-          </a>
+            <Headphones className="w-3.5 h-3.5 text-[#d4af37]" />
+            <span>Support</span>
+          </Link>
         </nav>
 
         {/* Right CTA / User Status */}
         <div className="flex items-center gap-3">
+          {/* Live Chat Direct Launch Button */}
+          <button
+            onClick={() => openTawkChat()}
+            className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-zinc-900/90 border border-[#2d313d] text-zinc-200 hover:text-white hover:border-[#d4af37]/60 transition-all shadow-sm group"
+            title="Chat directly with a 24/7 protocol specialist"
+          >
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <MessageSquare className="w-3.5 h-3.5 text-[#d4af37] group-hover:scale-110 transition-transform" />
+            <span>Live Chat</span>
+          </button>
+
           {/* Quick Demo Role Switcher Badge */}
           <div className="relative">
             <button
@@ -242,6 +261,27 @@ export const Navbar: React.FC = () => {
                         <UserIcon className="w-4 h-4 text-zinc-400" />
                         Profile & KYC
                       </Link>
+                      <Link
+                        to="/support"
+                        onClick={() => setDropdownOpen(false)}
+                        className="flex items-center gap-2 px-3 py-2 text-xs text-zinc-300 hover:text-white hover:bg-zinc-800/60 rounded-lg"
+                      >
+                        <Headphones className="w-4 h-4 text-[#d4af37]" />
+                        Support & Helpdesk
+                      </Link>
+                      <button
+                        onClick={() => {
+                          setDropdownOpen(false);
+                          openTawkChat();
+                        }}
+                        className="w-full text-left flex items-center justify-between px-3 py-2 text-xs text-zinc-300 hover:text-white hover:bg-zinc-800/60 rounded-lg"
+                      >
+                        <span className="flex items-center gap-2">
+                          <MessageSquare className="w-4 h-4 text-emerald-400" />
+                          Live Support Chat
+                        </span>
+                        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                      </button>
                     </div>
 
                     <div className="pt-1 border-t border-zinc-800/80">

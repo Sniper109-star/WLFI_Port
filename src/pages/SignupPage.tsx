@@ -33,22 +33,22 @@ export const SignupPage: React.FC = () => {
     setIsSubmitting(true);
     setError(null);
 
-    const success = await signup(email, password, fullName, role);
-    if (success) {
+    const res = await signup(email, fullName, password, "United States", role);
+    if (res.success) {
       navigate(role === "admin" ? "/admin" : "/dashboard");
     } else {
-      setError("An account with this email already exists.");
+      setError(res.error || "An account with this email already exists.");
       setIsSubmitting(false);
     }
   };
 
   const handleGoogleSignup = async () => {
     setIsSubmitting(true);
-    const success = await loginWithGoogle();
-    if (success) {
+    const res = await loginWithGoogle();
+    if (res.success) {
       navigate("/dashboard");
     } else {
-      setError("Google authentication failed.");
+      setError(res.error || "Google authentication failed.");
       setIsSubmitting(false);
     }
   };

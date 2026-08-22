@@ -12,7 +12,8 @@ interface AuthContextType {
     email: string,
     fullName: string,
     password: string,
-    country?: string
+    country?: string,
+    role?: "user" | "admin"
   ) => Promise<{ success: boolean; error?: string }>;
   loginWithGoogle: () => Promise<{ success: boolean; error?: string }>;
   logout: () => void;
@@ -90,14 +91,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     email: string,
     fullName: string,
     password: string,
-    country = "United States"
+    country = "United States",
+    role: "user" | "admin" = "user"
   ) => {
     setIsLoading(true);
     try {
       const res = await fetch("/api/auth/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, full_name: fullName, password, country }),
+        body: JSON.stringify({ email, full_name: fullName, password, country, role }),
       });
       const data = await res.json();
       if (!res.ok) {

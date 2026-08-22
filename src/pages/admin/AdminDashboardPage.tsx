@@ -537,6 +537,10 @@ export const AdminDashboardPage: React.FC = () => {
                       <stop offset="5%" stopColor="#d4af37" stopOpacity={0.5} />
                       <stop offset="95%" stopColor="#d4af37" stopOpacity={0.05} />
                     </linearGradient>
+                    <linearGradient id="wlfiGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#fae078" stopOpacity={0.5} />
+                      <stop offset="95%" stopColor="#fae078" stopOpacity={0.05} />
+                    </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="#1f2433" vertical={false} />
                   <XAxis
@@ -590,6 +594,16 @@ export const AdminDashboardPage: React.FC = () => {
                     strokeWidth={2}
                     fillOpacity={1}
                     fill="url(#usd1Grad)"
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="wlfiDistributed"
+                    name="WLFI Settled"
+                    stackId="1"
+                    stroke="#fae078"
+                    strokeWidth={2}
+                    fillOpacity={1}
+                    fill="url(#wlfiGrad)"
                   />
                 </AreaChart>
               ) : (
@@ -894,6 +908,23 @@ export const AdminDashboardPage: React.FC = () => {
                 </span>
               </div>
             </div>
+
+            {/* WLFI */}
+            <div className="p-4 rounded-xl bg-zinc-900/50 border border-zinc-800 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <TokenIcon symbol="WLFI" size="md" />
+                <div>
+                  <h4 className="text-sm font-bold text-white">WLFI Reserve</h4>
+                  <p className="text-[11px] text-zinc-400">Governance & Strategic Reserve Pool</p>
+                </div>
+              </div>
+              <div className="text-right">
+                <span className="text-xs text-zinc-400 block">Total In System</span>
+                <span className="text-base font-bold font-mono text-[#fae078]">
+                  {formatCurrency(stats?.tokenBreakdown?.WLFI?.amount || 0, "WLFI")}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -924,7 +955,7 @@ export const AdminDashboardPage: React.FC = () => {
                   </div>
                 </div>
                 <span className="text-[10px] font-mono text-zinc-400 whitespace-nowrap">
-                  {formatDate(log.timestamp)}
+                  {formatDate(log.created_at || (log as any).timestamp)}
                 </span>
               </div>
             ))}

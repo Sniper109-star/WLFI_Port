@@ -20,6 +20,10 @@ import { ClaimsPage } from "./pages/ClaimsPage";
 import { ClaimHistoryPage } from "./pages/ClaimHistoryPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { SupportPage } from "./pages/SupportPage";
+
+// Support & Visitor Tracking
+import { TawkController } from "./components/support/TawkController";
 
 // Admin Pages
 import { AdminDashboardPage } from "./pages/admin/AdminDashboardPage";
@@ -93,6 +97,7 @@ const PortalLayout: React.FC<{ children: React.ReactNode; mode?: "user" | "admin
 const AppContent: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col bg-[#07080b] text-zinc-100 font-sans selection:bg-[#d4af37]/30 selection:text-[#fae078]">
+      <TawkController />
       <Navbar />
       <div className="flex-1 flex flex-col">
         <Routes>
@@ -100,6 +105,7 @@ const AppContent: React.FC = () => {
           <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
+          <Route path="/support" element={<SupportPage />} />
 
           {/* Protected User Routes */}
           <Route

@@ -14,7 +14,9 @@ import {
   Layers,
   Sparkles,
   Zap,
+  MessageSquare,
 } from "lucide-react";
+import { openTawkChat } from "../lib/tawk";
 
 export const HomePage: React.FC = () => {
   const { isAuthenticated, user, switchDemoUser } = useAuth();
@@ -183,7 +185,7 @@ export const HomePage: React.FC = () => {
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {/* USDT Card */}
           <div className="group relative rounded-2xl bg-[#0c0e14] border border-[#1f2433] hover:border-[#26a17b]/60 p-6 sm:p-7 transition-all duration-300 hover:shadow-[0_10px_30px_rgba(38,161,123,0.15)] flex flex-col justify-between">
             <div>
@@ -193,7 +195,7 @@ export const HomePage: React.FC = () => {
                   <h3 className="text-xl font-bold text-white group-hover:text-[#26a17b] transition-colors">
                     USDT
                   </h3>
-                  <span className="text-xs text-zinc-400">Claim Management</span>
+                  <span className="text-xs text-zinc-400">Tether USD</span>
                 </div>
               </div>
               <p className="text-xs text-zinc-300 leading-relaxed mb-6">
@@ -205,7 +207,7 @@ export const HomePage: React.FC = () => {
               to={isAuthenticated ? "/claims" : "/login?redirect=/claims"}
               className="inline-flex items-center gap-2 text-xs font-semibold text-[#26a17b] group-hover:translate-x-1 transition-transform"
             >
-              <span>Check eligibility and submit your USDT claims.</span>
+              <span>Submit USDT claims</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -219,7 +221,7 @@ export const HomePage: React.FC = () => {
                   <h3 className="text-xl font-bold text-white group-hover:text-[#2775ca] transition-colors">
                     USDC
                   </h3>
-                  <span className="text-xs text-zinc-400">Claim Management</span>
+                  <span className="text-xs text-zinc-400">USD Coin</span>
                 </div>
               </div>
               <p className="text-xs text-zinc-300 leading-relaxed mb-6">
@@ -231,7 +233,7 @@ export const HomePage: React.FC = () => {
               to={isAuthenticated ? "/claims" : "/login?redirect=/claims"}
               className="inline-flex items-center gap-2 text-xs font-semibold text-[#2775ca] group-hover:translate-x-1 transition-transform"
             >
-              <span>Check eligibility and submit your USDC claims.</span>
+              <span>Submit USDC claims</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -245,7 +247,7 @@ export const HomePage: React.FC = () => {
                   <h3 className="text-xl font-bold text-white group-hover:text-[#d4af37] transition-colors">
                     USD1
                   </h3>
-                  <span className="text-xs text-zinc-400">Claim Management</span>
+                  <span className="text-xs text-zinc-400">World Liberty Dollar</span>
                 </div>
               </div>
               <p className="text-xs text-zinc-300 leading-relaxed mb-6">
@@ -257,7 +259,33 @@ export const HomePage: React.FC = () => {
               to={isAuthenticated ? "/claims" : "/login?redirect=/claims"}
               className="inline-flex items-center gap-2 text-xs font-semibold text-[#d4af37] group-hover:translate-x-1 transition-transform"
             >
-              <span>Check eligibility and submit your USD1 claims.</span>
+              <span>Submit USD1 claims</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          {/* WLFI Card */}
+          <div className="group relative rounded-2xl bg-[#0c0e14] border border-[#1f2433] hover:border-[#fae078]/60 p-6 sm:p-7 transition-all duration-300 hover:shadow-[0_10px_30px_rgba(250,224,120,0.15)] flex flex-col justify-between">
+            <div>
+              <div className="flex items-center gap-3.5 mb-4">
+                <TokenIcon symbol="WLFI" size="md" />
+                <div>
+                  <h3 className="text-xl font-bold text-white group-hover:text-[#fae078] transition-colors">
+                    WLFI
+                  </h3>
+                  <span className="text-xs text-zinc-400">Governance Token</span>
+                </div>
+              </div>
+              <p className="text-xs text-zinc-300 leading-relaxed mb-6">
+                Participate in World Liberty Financial governance allocations and community founder grants.
+              </p>
+            </div>
+
+            <Link
+              to={isAuthenticated ? "/claims" : "/login?redirect=/claims"}
+              className="inline-flex items-center gap-2 text-xs font-semibold text-[#fae078] group-hover:translate-x-1 transition-transform"
+            >
+              <span>Submit WLFI claims</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -307,15 +335,23 @@ export const HomePage: React.FC = () => {
               </div>
             </div>
 
-            {/* 24/7 Support */}
-            <div className="flex items-start gap-4">
-              <div className="p-2.5 rounded-xl bg-[#171a24] border border-[#2b3145] text-[#d4af37] shrink-0">
+            {/* 24/7 Support with Tawk trigger */}
+            <div
+              onClick={() => openTawkChat()}
+              className="flex items-start gap-4 cursor-pointer group p-2 rounded-xl hover:bg-zinc-900/50 transition-colors"
+            >
+              <div className="p-2.5 rounded-xl bg-[#171a24] border border-[#2b3145] text-[#d4af37] group-hover:border-[#d4af37] group-hover:shadow-[0_0_15px_rgba(212,175,55,0.3)] transition-all shrink-0">
                 <Headphones className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-sm font-semibold text-white mb-1">24/7 Support</h4>
-                <p className="text-xs text-zinc-400 leading-relaxed">
-                  Our team is always here to assist you.
+                <div className="flex items-center gap-2">
+                  <h4 className="text-sm font-semibold text-white group-hover:text-[#fae078] transition-colors">
+                    24/7 Live Support
+                  </h4>
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                </div>
+                <p className="text-xs text-zinc-400 leading-relaxed mt-0.5">
+                  Click to open instant live chat & support tickets with our protocol desk.
                 </p>
               </div>
             </div>
@@ -342,7 +378,7 @@ export const HomePage: React.FC = () => {
             </div>
             <h4 className="text-base font-bold text-white mb-2">Check Available Claims</h4>
             <p className="text-xs text-zinc-400 leading-relaxed">
-              Log into your World Liberty account to view verified USDT, USDC, and USD1 entitlements assigned to your profile.
+              Log into your World Liberty account to view verified USDT, USDC, USD1, and WLFI entitlements assigned to your profile.
             </p>
           </div>
 
@@ -366,6 +402,72 @@ export const HomePage: React.FC = () => {
             <p className="text-xs text-zinc-400 leading-relaxed">
               Track approval status and view permanent distribution transaction references inside your Claim History table.
             </p>
+          </div>
+        </div>
+      </section>
+
+      {/* SECURITY & ABOUT SECTION */}
+      <section id="security" className="relative py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-[#1a1d26]">
+        <div id="about" className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+          <div className="space-y-4">
+            <span className="text-[11px] font-mono uppercase tracking-[0.25em] text-[#d4af37] font-semibold block">
+              INSTITUTIONAL GOVERNANCE
+            </span>
+            <h3 className="text-2xl sm:text-3xl font-bold text-white">
+              Institutional-Grade Security & Continuous Visitor Protection
+            </h3>
+            <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+              Every connection is secured with TLS 1.3 encryption, role-based session isolation, and proactive visitor monitoring. Protocol allocations undergo cryptographic audit checks before disbursement.
+            </p>
+            <div className="pt-2 flex flex-wrap gap-4 text-xs">
+              <div className="flex items-center gap-2 text-emerald-400 font-mono">
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Zero Key Disclosure Protocol</span>
+              </div>
+              <div className="flex items-center gap-2 text-[#d4af37] font-mono">
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Multi-Signatory Treasury Routing</span>
+              </div>
+            </div>
+          </div>
+
+          {/* 24/7 Live Desk Banner */}
+          <div id="support" className="p-6 sm:p-8 rounded-2xl bg-gradient-to-br from-[#0e111a] to-[#07090e] border border-[#262c3e] shadow-xl space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-xl bg-amber-950/60 border border-amber-500/30 text-[#d4af37]">
+                  <Headphones className="w-6 h-6" />
+                </div>
+                <div>
+                  <h4 className="text-base font-bold text-white">24/7 Live Protocol Support</h4>
+                  <p className="text-xs text-zinc-400">Powered by Tawk.to Live Desk</p>
+                </div>
+              </div>
+              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/80 text-emerald-400 border border-emerald-500/30 text-[11px] font-mono">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                Live Online
+              </span>
+            </div>
+
+            <p className="text-xs text-zinc-300 leading-relaxed">
+              Have questions about your USDT, USDC, USD1, or WLFI claim allocation? Our support engineers are actively monitoring sessions and ready to assist in real-time.
+            </p>
+
+            <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
+              <button
+                onClick={() => openTawkChat()}
+                className="w-full sm:w-auto flex-1 py-2.5 px-4 rounded-xl font-semibold text-xs text-[#1a1402] bg-gradient-to-r from-[#fae078] via-[#e5c058] to-[#d4af37] hover:brightness-110 shadow-md transition-all flex items-center justify-center gap-2"
+              >
+                <MessageSquare className="w-4 h-4" />
+                <span>Start Live Chat</span>
+              </button>
+              <Link
+                to="/support"
+                className="w-full sm:w-auto py-2.5 px-4 rounded-xl font-medium text-xs text-zinc-200 hover:text-white bg-zinc-900 border border-zinc-700 hover:border-zinc-500 transition-colors text-center"
+              >
+                Open Ticket Desk
+              </Link>
+            </div>
           </div>
         </div>
       </section>

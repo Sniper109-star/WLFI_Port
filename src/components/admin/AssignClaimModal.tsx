@@ -117,8 +117,8 @@ export const AssignClaimModal: React.FC<AssignClaimModalProps> = ({
             <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
               Token Asset
             </label>
-            <div className="grid grid-cols-3 gap-2">
-              {(["USDT", "USDC", "USD1"] as TokenSymbol[]).map((t) => (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {(["USDT", "USDC", "USD1", "WLFI"] as TokenSymbol[]).map((t) => (
                 <button
                   key={t}
                   type="button"

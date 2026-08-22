@@ -1,7 +1,8 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { GoldenEagleLogo } from "../ui/GoldenEagleLogo";
-import { Shield, Lock, FileText, Globe } from "lucide-react";
+import { Shield, Lock, FileText, Globe, Headphones, MessageSquare } from "lucide-react";
+import { openTawkChat } from "../../lib/tawk";
 
 export const Footer: React.FC = () => {
   return (
@@ -18,11 +19,21 @@ export const Footer: React.FC = () => {
               <Lock className="w-3.5 h-3.5" />
               <span>TLS 1.3 Bank-Grade Security</span>
             </div>
+            <div className="pt-2">
+              <button
+                onClick={() => openTawkChat()}
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 hover:border-[#d4af37]/60 text-zinc-300 hover:text-white text-[11px] transition-colors"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <MessageSquare className="w-3 h-3 text-[#d4af37]" />
+                <span>24/7 Live Protocol Support</span>
+              </button>
+            </div>
           </div>
 
           {/* Quick Links */}
           <div>
-            <h4 className="text-white font-semibold mb-3 tracking-wider text-xs uppercase">Platform</h4>
+            <h4 className="text-white font-semibold mb-3 tracking-wider text-xs uppercase">Platform & Help</h4>
             <ul className="space-y-2">
               <li>
                 <Link to="/" className="hover:text-[#d4af37] transition-colors">
@@ -44,6 +55,12 @@ export const Footer: React.FC = () => {
                   Investor Dashboard
                 </Link>
               </li>
+              <li>
+                <Link to="/support" className="hover:text-[#d4af37] transition-colors flex items-center gap-1.5 text-amber-400 font-medium">
+                  <Headphones className="w-3 h-3" />
+                  Support & Helpdesk Center
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -63,6 +80,10 @@ export const Footer: React.FC = () => {
                 <span className="w-2 h-2 rounded-full bg-[#d4af37]" />
                 <span>USD1 (World Liberty Dollar)</span>
               </li>
+              <li className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-[#fae078]" />
+                <span>WLFI (Governance Token)</span>
+              </li>
             </ul>
           </div>
 
@@ -81,6 +102,15 @@ export const Footer: React.FC = () => {
               <li className="flex items-center gap-2">
                 <Globe className="w-3.5 h-3.5 text-zinc-400" />
                 <span>Multi-Region Treasury Routing</span>
+              </li>
+              <li>
+                <button
+                  onClick={() => openTawkChat()}
+                  className="flex items-center gap-2 hover:text-[#d4af37] transition-colors text-left"
+                >
+                  <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Visitor Monitoring & Live Ticket Desk</span>
+                </button>
               </li>
             </ul>
           </div>

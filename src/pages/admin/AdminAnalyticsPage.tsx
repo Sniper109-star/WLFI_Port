@@ -62,6 +62,14 @@ export const AdminAnalyticsPage: React.FC = () => {
       count: claims.filter((c) => c.token === "USD1").length,
       color: "#d4af37",
     },
+    {
+      name: "WLFI",
+      amount: claims
+        .filter((c) => c.token === "WLFI")
+        .reduce((acc, c) => acc + c.amount, 0),
+      count: claims.filter((c) => c.token === "WLFI").length,
+      color: "#fae078",
+    },
   ];
 
   // Compute status counts
@@ -110,7 +118,7 @@ export const AdminAnalyticsPage: React.FC = () => {
             ${totalPoolUSD.toLocaleString()}
           </div>
           <span className="text-[11px] text-zinc-400 mt-1 block">
-            Across 3 supported assets
+            Across 4 supported assets
           </span>
         </div>
 
