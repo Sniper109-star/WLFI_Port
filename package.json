@@ -31,7 +31,6 @@
     "react-router-dom": "^7.18.2",
     "recharts": "^3.10.1",
     "tailwind-merge": "^3.6.0",
-    "vite": "^6.2.3",
     "workflow": "4.8.4"
   },
   "devDependencies": {
