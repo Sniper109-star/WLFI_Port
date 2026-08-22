@@ -951,7 +951,7 @@ export const AdminDashboardPage: React.FC = () => {
                 <div>
                   <div className="font-semibold text-zinc-200">{log.action}</div>
                   <div className="text-[11px] text-zinc-400 mt-0.5">
-                    {log.details || `Admin: ${log.admin_name}`}
+                    {log.details || `Admin: ${log.user_email}`}
                   </div>
                 </div>
                 <span className="text-[10px] font-mono text-zinc-400 whitespace-nowrap">

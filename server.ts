@@ -15,7 +15,7 @@ import {
   Investment,
   InvestmentPayout,
   InvestmentDashboardStats,
-} from "./src/types";
+} from "./legacy-src/types";
 
 dotenv.config();
 

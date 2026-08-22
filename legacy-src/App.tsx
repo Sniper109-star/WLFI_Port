@@ -36,7 +36,7 @@ import { AdminAuditPage } from "./pages/admin/AdminAuditPage";
 
 // Protected Route for Authenticated Users
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { isAuthenticated, loading } = useAuth();
+  const { isAuthenticated, isLoading: loading } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -56,7 +56,7 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
 
 // Admin Route
 const AdminRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { isAuthenticated, isAdmin, loading } = useAuth();
+  const { isAuthenticated, isAdmin, isLoading: loading } = useAuth();
   const location = useLocation();
 
   if (loading) {
