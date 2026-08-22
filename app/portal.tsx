@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 type Claim = { id: string; amount: number; status: string; description: string | null; submitted_at: string }
 type Profile = { id: string; email: string; full_name: string | null; role: string }
 
-export default function Portal({ initialUser }: { initialUser: { id: string; email: string } | null }) {
+export default function Portal({ initialUser, onSignOut }: { initialUser: { id: string; email: string } | null; onSignOut?: () => void }) {
   const [user, setUser] = useState(initialUser)
   const [claims, setClaims] = useState<Claim[]>([])
   const [profile, setProfile] = useState<Profile | null>(null)
@@ -28,8 +28,32 @@ export default function Portal({ initialUser }: { initialUser: { id: string; ema
     if (error) { setMessage('Invalid email or password.'); return }
     setUser(data.user ? { id: data.user.id, email: data.user.email ?? email } : null)
   }
-  async function signUp() { const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL || `${window.location.origin}/auth/callback` } }); setMessage(error ? 'Unable to create account.' : 'Check your email to confirm your account.') }
-  async function signOut() { await supabase.auth.signOut(); setUser(null); setClaims([]) }
+  async function signUp() {
+    const normalizedEmail = email.trim()
+    if (!normalizedEmail || !password) {
+      setMessage('Enter an email and password to create an account.')
+      return
+    }
+    if (password.length < 6) {
+      setMessage('Use a password with at least 6 characters.')
+      return
+    }
+    const { error } = await supabase.auth.signUp({
+      email: normalizedEmail,
+      password,
+      options: {
+        emailRedirectTo:
+          process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL ||
+          `${window.location.origin}/auth/callback`,
+      },
+    })
+    setMessage(
+      error
+        ? 'Unable to create account. Check the email and try again.'
+        : 'Check your email to confirm your account.',
+    )
+  }
+  async function signOut() { await supabase.auth.signOut(); setUser(null); setClaims([]); onSignOut?.() }
   async function logSupportEvent() { if (!user) return; await supabase.from('support_events').insert({ user_id: user.id, event_type: 'portal_support_opened', payload: { source: 'portal' } }); await fetch('/api/tawk/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ eventType: 'portal_support_opened', userId: user.id }) }); setMessage('Support request logged. Our team will be with you shortly.') }
 
   if (!user) return <main className="flex min-h-screen items-center justify-center p-6"><section className="w-full max-w-md rounded-xl border border-border bg-card p-8 shadow-2xl"><p className="font-mono text-xs uppercase tracking-[0.25em] text-primary">WLFI / SECURE ACCESS</p><h1 className="mt-4 text-3xl font-semibold tracking-tight">Investor portal</h1><p className="mt-2 leading-6 text-muted-foreground">Sign in to manage claims and monitor live account activity.</p><form onSubmit={signIn} className="mt-8 flex flex-col gap-4"><input className="rounded-lg border border-input bg-background px-4 py-3 outline-none ring-primary focus:ring-2" type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required /><input className="rounded-lg border border-input bg-background px-4 py-3 outline-none ring-primary focus:ring-2" type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} required /><button className="rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground" type="submit">Sign in</button><button className="rounded-lg border border-border px-4 py-3" type="button" onClick={signUp}>Create account</button></form>{message && <p className="mt-4 text-sm text-muted-foreground">{message}</p>}</section></main>
