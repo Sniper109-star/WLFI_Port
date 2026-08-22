@@ -1,24 +1,11 @@
 'use client'
 
 import { useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
 import SignInForm from '@/components/auth/sign-in-form'
 import SignUpForm from '@/components/auth/sign-up-form'
-import Portal from './portal'
 
-export default function HomePage({ initialUser }: { initialUser: { id: string; email: string } | null }) {
-  const [user, setUser] = useState(initialUser)
+export default function HomePage() {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin')
-  const supabase = createClient()
-
-  async function handleSignOut() {
-    await supabase.auth.signOut()
-    setUser(null)
-  }
-
-  if (user) {
-    return <Portal initialUser={user} onSignOut={handleSignOut} />
-  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -95,9 +82,9 @@ export default function HomePage({ initialUser }: { initialUser: { id: string; e
             </div>
 
             {mode === 'signin' ? (
-              <SignInForm onSuccess={(userData) => setUser(userData)} />
+              <SignInForm onSuccess={() => window.location.assign('/portal')} />
             ) : (
-              <SignUpForm onSuccess={(userData) => setUser(userData)} />
+              <SignUpForm onSuccess={() => window.location.assign('/portal')} />
             )}
           </div>
         </div>
