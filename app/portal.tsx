@@ -28,7 +28,31 @@ export default function Portal({ initialUser }: { initialUser: { id: string; ema
     if (error) { setMessage('Invalid email or password.'); return }
     setUser(data.user ? { id: data.user.id, email: data.user.email ?? email } : null)
   }
-  async function signUp() { const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL || `${window.location.origin}/auth/callback` } }); setMessage(error ? 'Unable to create account.' : 'Check your email to confirm your account.') }
+  async function signUp() {
+    const normalizedEmail = email.trim()
+    if (!normalizedEmail || !password) {
+      setMessage('Enter an email and password to create an account.')
+      return
+    }
+    if (password.length < 6) {
+      setMessage('Use a password with at least 6 characters.')
+      return
+    }
+    const { error } = await supabase.auth.signUp({
+      email: normalizedEmail,
+      password,
+      options: {
+        emailRedirectTo:
+          process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL ||
+          `${window.location.origin}/auth/callback`,
+      },
+    })
+    setMessage(
+      error
+        ? 'Unable to create account. Check the email and try again.'
+        : 'Check your email to confirm your account.',
+    )
+  }
   async function signOut() { await supabase.auth.signOut(); setUser(null); setClaims([]) }
   async function logSupportEvent() { if (!user) return; await supabase.from('support_events').insert({ user_id: user.id, event_type: 'portal_support_opened', payload: { source: 'portal' } }); await fetch('/api/tawk/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ eventType: 'portal_support_opened', userId: user.id }) }); setMessage('Support request logged. Our team will be with you shortly.') }
 
