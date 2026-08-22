@@ -1,0 +1,6 @@
+{
+  "name": "WLFI Claim Portal",
+  "description": "Production-grade token claim management platform for USDT, USDC, and USD1 with enterprise role-based authentication, user & admin dashboards, claim workflow tracking, audit logs, and Gemini AI analysis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
